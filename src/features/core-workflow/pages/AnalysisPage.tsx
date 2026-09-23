@@ -73,18 +73,24 @@ export default function AnalysisPage() {
         variations, activeChip, setActiveChip,
         analysisByVariation, setAnalysisByVariation,
         activityByVariation, setActivityByVariation,
-        keyword
+        setPostsByVariation, setSelectedAds, keyword
     } = useSearch();
     const [loadingChips, setLoadingChips] = useState<Set<string>>(new Set());
     const [sortKey, setSortKey] = useState<SortKey>("level");
     const [sortDir, setSortDir] = useState<SortDir>("desc");
     const [showGuide, setShowGuide] = useState(false);
+    const [hasStarted, setHasStarted] = useState(false);
+    const [error, setError] = useState("");
     const router = useRouter();
 
     const analysisRef = useRef(analysisByVariation);
     const activityRef = useRef(activityByVariation);
     useEffect(() => { analysisRef.current = analysisByVariation; }, [analysisByVariation]);
     useEffect(() => { activityRef.current = activityByVariation; }, [activityByVariation]);
+
+    useEffect(() => {
+        if (Object.keys(analysisByVariation).length > 0) setHasStarted(true);
+    }, [analysisByVariation]);
 
     const fetchAnalysis = useCallback(async (variation: string) => {
         if (analysisRef.current[variation]) return;
@@ -97,11 +103,14 @@ export default function AnalysisPage() {
             });
             if (resp.ok) {
                 const data: AnalysisData = await resp.json();
-                setAnalysisByVariation({ ...analysisRef.current, [variation]: data });
-                setActivityByVariation({ ...activityRef.current, [variation]: data.level });
+                setAnalysisByVariation((current) => ({ ...current, [variation]: data }));
+                setActivityByVariation((current) => ({ ...current, [variation]: data.level }));
+            } else {
+                setError("Some demand checks could not be completed. Try again.");
             }
         } catch (e) {
             console.error("Analysis fetch failed:", e);
+            setError("We couldn't connect while checking demand.");
         } finally {
             setLoadingChips(prev => {
                 const next = new Set(prev);
@@ -111,18 +120,21 @@ export default function AnalysisPage() {
         }
     }, [setAnalysisByVariation, setActivityByVariation]);
 
-    useEffect(() => {
-        if (variations.length > 0) {
-            variations.forEach((v, i) => {
-                if (!analysisRef.current[v]) {
-                    setTimeout(() => fetchAnalysis(v), i * 600);
-                }
-            });
-        }
-    }, [variations, fetchAnalysis]);
+    const startAnalysis = () => {
+        if (variations.length === 0 || loadingChips.size > 0) return;
+        setError("");
+        setPostsByVariation({});
+        setSelectedAds([]);
+        setHasStarted(true);
+        variations.forEach((variation, index) => {
+            if (!analysisRef.current[variation]) {
+                window.setTimeout(() => fetchAnalysis(variation), index * 600);
+            }
+        });
+    };
 
     const analyzedCount = variations.filter(v => analysisByVariation[v]).length;
-    const allAnalyzed = analyzedCount === variations.length;
+    const allAnalyzed = variations.length > 0 && analyzedCount === variations.length;
 
     const handleSort = (key: SortKey) => {
         if (sortKey === key) {
@@ -226,8 +238,22 @@ export default function AnalysisPage() {
                 </div>
             </header>
 
+            {!hasStarted && (
+                <div className="bg-[#0c0c0e] border border-border-dim/30 rounded-xl p-8 flex flex-col items-center gap-4 text-center">
+                    <p className="text-sm text-text-secondary max-w-md">
+                        We found <strong className="text-text-primary">{variations.length}</strong> topic ideas for
+                        &ldquo;{keyword}&rdquo;. Start a demand check when you are ready.
+                    </p>
+                    <button type="button" onClick={startAnalysis} className="btn-primary h-12 px-8">
+                        <Brain size={18} />
+                        <span>Check Demand</span>
+                        <ArrowRight size={16} />
+                    </button>
+                </div>
+            )}
+
             {/* Progress bar */}
-            <div className="flex items-center gap-3">
+            {hasStarted && <div className="flex items-center gap-3">
                 <div className="flex-1 h-1.5 bg-surface rounded-full overflow-hidden border border-border-dim/20">
                     <motion.div
                         animate={{ width: `${(analyzedCount / variations.length) * 100}%` }}
@@ -245,7 +271,7 @@ export default function AnalysisPage() {
                         `${analyzedCount}/${variations.length} analyzed`
                     )}
                 </span>
-            </div>
+            </div>}
 
             {/* How-to-read guide */}
             <AnimatePresence>
@@ -301,7 +327,7 @@ export default function AnalysisPage() {
             </AnimatePresence>
 
             {/* Data Table */}
-            <div className="border border-border-dim/30 rounded-xl overflow-hidden bg-[#0a0a0c]">
+            {hasStarted && <div className="border border-border-dim/30 rounded-xl overflow-hidden bg-[#0a0a0c]">
                 {/* Table Header */}
                 <div className="grid grid-cols-12 gap-4 px-5 py-3 bg-[#0c0c0e] border-b border-border-dim/20">
                     <div className="col-span-4">
@@ -396,7 +422,7 @@ export default function AnalysisPage() {
                         );
                     })}
                 </div>
-            </div>
+            </div>}
 
             {/* Selected detail panel */}
             {analysisByVariation[activeChip] && (
@@ -433,6 +459,8 @@ export default function AnalysisPage() {
                     </div>
                 </motion.div>
             )}
+
+            {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
 
             {/* Continue */}
             <div className="flex items-center justify-between pt-4">

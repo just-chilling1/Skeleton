@@ -1,3 +1,5 @@
+/* Provider payloads are intentionally dynamic; sanitizePosts validates them downstream. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { searchSocialData, sanitizePosts } from "@/features/core-workflow/lib/rapidapi";
 import { getApiUser } from "@/lib/api-auth";
@@ -42,24 +44,41 @@ const FALLBACK_POSTS: Record<string, any[]> = {
 };
 
 function getFallbackPosts(keyword: string): any[] {
+    const normalized = keyword.toLowerCase().trim();
+    const themes: { match: RegExp; key: string }[] = [
+        { match: /side\s*hustle|make\s*money|passive\s*income|earn\s*online|extra\s*income|ai\s*tool/i, key: "how to make money with ai tools reddit" },
+        { match: /vpn|netflix|streaming|proxy/i, key: "best vpn for netflix 2024 reddit" },
+        { match: /appetite|weight\s*loss|suppress|diet|keto|fat/i, key: "best natural appetite suppressant reddit 2024" },
+        { match: /chair|ergonomic|back\s*pain|office\s*chair|lumbar/i, key: "best ergonomic chair back pain under 300 reddit" },
+        { match: /email\s*marketing|convertkit|mailchimp|newsletter|beehiiv/i, key: "best email marketing platform for creators reddit" },
+    ];
+    const theme = themes.find((candidate) => candidate.match.test(normalized));
+    if (theme) return FALLBACK_POSTS[theme.key];
+
     const key = Object.keys(FALLBACK_POSTS).find(k =>
-        keyword.toLowerCase().includes(k) || k.includes(keyword.toLowerCase())
+        normalized.includes(k) || k.includes(normalized)
     );
     if (key) return FALLBACK_POSTS[key];
 
-    const kLower = keyword.toLowerCase();
-    for (const [k, posts] of Object.entries(FALLBACK_POSTS)) {
-        const words = k.split(/\s+/);
-        const matchCount = words.filter(w => kLower.includes(w)).length;
-        if (matchCount >= 3) return posts;
+    const stopWords = new Set(["a", "an", "the", "to", "for", "of", "in", "on", "with", "and", "or", "best", "how", "any", "from", "your"]);
+    let bestKey: string | null = null;
+    let bestScore = 0;
+    for (const [k] of Object.entries(FALLBACK_POSTS)) {
+        const words = k.split(/\s+/).filter((word) => word.length > 2 && !stopWords.has(word));
+        const matchCount = words.filter((word) => normalized.includes(word)).length;
+        if (matchCount > bestScore) {
+            bestScore = matchCount;
+            bestKey = k;
+        }
     }
-    return [];
+    return bestKey && bestScore >= 2 ? FALLBACK_POSTS[bestKey] : [];
 }
 
 export async function POST(req: Request) {
     const blocked = featureApiGuard("core-workflow");
     if (blocked) return blocked;
 
+    let keyword = "";
     try {
         const { supabase, user } = await getApiUser();
         if (!user) {
@@ -67,11 +86,9 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const keyword = body.keyword;
+        keyword = typeof body.keyword === "string" ? body.keyword.trim() : "";
 
         if (!keyword) return NextResponse.json({ error: "Keyword required" }, { status: 400 });
-
-        console.log(">>> [API/JACKPOTS] Searching for:", keyword);
 
         // 1. Check Supabase cache for stored threads from a previous analysis
         const { data: existingAnalysis } = await supabase
@@ -83,36 +100,31 @@ export async function POST(req: Request) {
             .limit(1);
 
         if (existingAnalysis?.[0]?.data?.threads?.length > 0) {
-            console.log(">>> [API/JACKPOTS] Cache HIT — using stored threads");
             const cleanThreads = sanitizePosts(existingAnalysis![0].data.threads);
             if (cleanThreads.length > 0) {
                 return NextResponse.json({ results: cleanThreads });
             }
-            console.log(">>> [API/JACKPOTS] Cached threads were all filtered out, fetching live");
         }
 
         // 2. Fetch live data with retry
-        console.log(">>> [API/JACKPOTS] Fetching live data...");
         let results: any[] = [];
 
         try {
             results = await searchSocialData(keyword);
         } catch (e: any) {
-            console.warn(`>>> [API/JACKPOTS] Attempt 1 failed: ${e.message}`);
+            console.warn(`[API/JACKPOTS] Primary search failed: ${e.message}`);
 
             const simplified = keyword.split(/\s+/).slice(0, 3).join(" ");
             if (simplified !== keyword) {
-                console.log(`>>> [API/JACKPOTS] Retrying with simplified keyword: "${simplified}"`);
                 try {
                     results = await searchSocialData(simplified);
                 } catch (e2: any) {
-                    console.warn(`>>> [API/JACKPOTS] Attempt 2 failed: ${e2.message}`);
+                    console.warn(`[API/JACKPOTS] Simplified search failed: ${e2.message}`);
                 }
             }
         }
 
         const cleanResults = sanitizePosts(results);
-        console.log(`>>> [API/JACKPOTS] Got ${cleanResults.length} clean results`);
 
         if (cleanResults.length > 0) {
             const { data: existingEntry } = await supabase
@@ -138,16 +150,18 @@ export async function POST(req: Request) {
         }
 
         // 3. Fallback to curated posts when live search returns nothing
-        console.log(">>> [API/JACKPOTS] Live search empty — using fallback posts");
         const fallback = getFallbackPosts(keyword);
         if (fallback.length > 0) {
-            console.log(`>>> [API/JACKPOTS] Fallback returned ${fallback.length} posts`);
-            return NextResponse.json({ results: fallback });
+            return NextResponse.json({ results: fallback, source: "fallback" });
         }
 
         return NextResponse.json({ results: cleanResults });
     } catch (error: any) {
         console.error("Jackpots Error:", error);
+        const fallback = keyword ? getFallbackPosts(keyword) : [];
+        if (fallback.length > 0) {
+            return NextResponse.json({ results: fallback, source: "fallback" });
+        }
         return NextResponse.json({ results: [], error: error.message }, { status: 500 });
     }
 }

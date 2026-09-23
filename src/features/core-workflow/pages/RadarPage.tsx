@@ -3,8 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-    Loader2, Check, ExternalLink, ArrowLeft, Search, Radar,
-    Sparkles, ArrowRight
+    Check, ExternalLink, ArrowLeft, Search, Radar, ArrowRight
 } from "lucide-react";
 import { useSearch, Ad } from "@/features/core-workflow/context/SearchContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -91,41 +90,72 @@ export default function RadarPage() {
     } = useSearch();
 
     const [loadingChip, setLoadingChip] = useState<string | null>(null);
+    const [requestedChips, setRequestedChips] = useState<Set<string>>(new Set());
+    const [fetchError, setFetchError] = useState("");
     const router = useRouter();
 
     const currentPosts = postsByVariation[activeChip] || [];
-
+    const hasFetchedActive = requestedChips.has(activeChip);
     const fetchPostsForChip = async (chip: string) => {
+        if (!chip || loadingChip) return;
         setLoadingChip(chip);
+        setFetchError("");
+        setRequestedChips(prev => new Set(prev).add(chip));
         try {
             const resp = await fetch("/api/jackpots", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ keyword: chip.trim() })
             });
-            if (resp.ok) {
-                const data = await resp.json();
-                setPostsByVariation({ ...postsByVariation, [chip]: data.results || [] });
+            const data = await resp.json().catch(() => ({}));
+            const results = Array.isArray(data.results) ? data.results : [];
+            if (resp.ok && results.length > 0) {
+                setPostsByVariation(prev => ({ ...prev, [chip]: results }));
+                return;
             }
+            const simplified = chip.trim().split(/\s+/).slice(0, 3).join(" ");
+            if (simplified && simplified !== chip.trim()) {
+                const retry = await fetch("/api/jackpots", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ keyword: simplified }),
+                });
+                const retryData = await retry.json().catch(() => ({}));
+                const retryResults = Array.isArray(retryData.results) ? retryData.results : [];
+                if (retry.ok && retryResults.length > 0) {
+                    setPostsByVariation(prev => ({ ...prev, [chip]: retryResults }));
+                    return;
+                }
+            }
+            setPostsByVariation(prev => ({ ...prev, [chip]: [] }));
+            setFetchError(!resp.ok
+                ? "We couldn't load ads right now. Try again in a moment."
+                : "No ads matched this keyword. Try a shorter topic.");
         } catch (e) {
             console.error("Fetch ads failed:", e);
+            setPostsByVariation(prev => ({ ...prev, [chip]: [] }));
+            setFetchError("We couldn't connect. Check your internet and try again.");
         } finally {
             setLoadingChip(null);
         }
     };
 
     useEffect(() => {
-        if (activeChip && (!postsByVariation[activeChip] || postsByVariation[activeChip].length === 0) && !loadingChip) {
-            fetchPostsForChip(activeChip);
-        }
-    }, [activeChip]);
+        const loaded = Object.keys(postsByVariation).filter(key => postsByVariation[key]?.length > 0);
+        if (loaded.length === 0) return;
+        setRequestedChips(prev => {
+            const next = new Set(prev);
+            loaded.forEach(key => next.add(key));
+            return next;
+        });
+    }, [postsByVariation]);
 
     const togglePostSelection = (post: Ad) => {
         const isAlreadySelected = selectedAds.some(p => p.id === post.id);
         if (isAlreadySelected) {
-            setSelectedAds(selectedAds.filter(p => p.id !== post.id));
+            setSelectedAds(prev => prev.filter(p => p.id !== post.id));
         } else {
-            setSelectedAds([...selectedAds, post]);
+            setSelectedAds(prev => [...prev, post]);
         }
     };
 
@@ -191,7 +221,7 @@ export default function RadarPage() {
                 {variations.map((v) => (
                     <button
                         key={v}
-                        onClick={() => setActiveChip(v)}
+                        onClick={() => { setActiveChip(v); setFetchError(""); }}
                         className={clsx(
                             "px-3.5 py-1.5 rounded-lg border text-[12px] font-semibold transition-all",
                             activeChip === v
@@ -207,7 +237,21 @@ export default function RadarPage() {
             {/* Ads grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <AnimatePresence mode="popLayout">
-                    {loadingChip === activeChip ? (
+                    {!hasFetchedActive ? (
+                        <div className="col-span-full py-12 flex flex-col items-center justify-center gap-4 border border-border-dim/30 rounded-xl bg-[#0c0c0e]">
+                            <p className="text-sm text-text-secondary">Select a keyword, then find ads when you are ready.</p>
+                            <button
+                                type="button"
+                                onClick={() => fetchPostsForChip(activeChip)}
+                                disabled={!activeChip || loadingChip !== null}
+                                className="btn-primary h-11 px-6"
+                            >
+                                <Search size={16} />
+                                <span>Find Ads</span>
+                                <ArrowRight size={16} />
+                            </button>
+                        </div>
+                    ) : loadingChip === activeChip ? (
                         Array.from({ length: 6 }).map((_, i) => (
                             <div key={`skel-${i}`} className="h-36 rounded-xl border border-border-dim/20 bg-surface/20 animate-pulse" />
                         ))
@@ -224,7 +268,10 @@ export default function RadarPage() {
                         <div className="col-span-full py-16 flex flex-col items-center justify-center gap-3 border border-dashed border-border-dim/30 rounded-xl">
                             <Search size={32} className="text-text-muted/20" />
                             <p className="text-sm text-text-muted font-medium">No ads found for &ldquo;{activeChip}&rdquo;</p>
-                            <p className="text-[11px] text-text-muted">Try clicking a different keyword above.</p>
+                            <p className="text-[11px] text-text-muted">{fetchError || "Try clicking a different keyword above."}</p>
+                            <button type="button" onClick={() => fetchPostsForChip(activeChip)} className="text-xs font-bold text-accent hover:underline">
+                                Search again
+                            </button>
                         </div>
                     )}
                 </AnimatePresence>

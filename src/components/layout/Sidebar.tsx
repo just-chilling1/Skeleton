@@ -2,17 +2,22 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LogOut, ChevronRight, Sparkles, Lock, X } from "lucide-react";
+import { LogOut, ChevronRight, Lock, X } from "lucide-react";
 import { clsx } from "clsx";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { brand } from "@/config/brand.config";
-import { homeNav, premiumSectionLabel } from "@/config/navigation.config";
+import { homeNav } from "@/config/navigation.config";
 import {
   getVisibleWorkflowSteps,
+  getVisibleB2bNav,
+  getVisibleArticleToolsNav,
+  getVisibleImageToolsNav,
+  getVisibleGrowthToolsNav,
+  getVisibleCommentPackNav,
+  getVisiblePremiumNav,
   getCoreResourceNav,
   getVisibleResourceNav,
-  getVisibleUpgradeNav,
   isNavItemLocked,
 } from "@/lib/features";
 import { getNavIcon } from "@/lib/nav-icons";
@@ -21,6 +26,7 @@ import { isFeatureEnabled } from "@/config/features.config";
 import { LiveActivityTicker } from "@/features/dopamine/components/LiveActivityTicker";
 import { useWorkflowNav } from "@/context/WorkflowNavContext";
 import { BrandLogo } from "./BrandLogo";
+import { ExclusiveOffersNavSection } from "./ExclusiveOffersNavSection";
 
 interface SidebarProps {
   mobileOpen?: boolean;
@@ -30,9 +36,14 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
   const pathname = usePathname();
   const workflowSteps = getVisibleWorkflowSteps();
+  const b2bNav = getVisibleB2bNav();
+  const articleToolsNav = getVisibleArticleToolsNav();
+  const imageToolsNav = getVisibleImageToolsNav();
+  const growthToolsNav = getVisibleGrowthToolsNav();
+  const commentPackNav = getVisibleCommentPackNav();
+  const premiumNav = getVisiblePremiumNav();
   const coreResourceNav = getCoreResourceNav();
   const resourceNav = getVisibleResourceNav();
-  const upgradeNav = getVisibleUpgradeNav();
   const workflow = useWorkflowNav();
 
   const workflowProgress = workflow?.progress ?? 0;
@@ -153,6 +164,46 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
                 {workflowSteps.map((step) => renderNavLink(step))}
               </>
             )}
+            {imageToolsNav.length > 0 && (
+              <>
+                <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
+                  Image Tools
+                </span>
+                {imageToolsNav.map((item) => renderNavLink(item))}
+              </>
+            )}
+            {growthToolsNav.length > 0 && (
+              <>
+                <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
+                  Growth Tools
+                </span>
+                {growthToolsNav.map((item) => renderNavLink(item))}
+              </>
+            )}
+            {commentPackNav.length > 0 && (
+              <>
+                <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
+                  Comment Tools
+                </span>
+                {commentPackNav.map((item) => renderNavLink(item))}
+              </>
+            )}
+            {b2bNav.length > 0 && (
+              <>
+                <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
+                  Outreach
+                </span>
+                {b2bNav.map((item) => renderNavLink(item))}
+              </>
+            )}
+            {articleToolsNav.length > 0 && (
+              <>
+                <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
+                  Article Tools
+                </span>
+                {articleToolsNav.map((item) => renderNavLink(item))}
+              </>
+            )}
             {coreResourceNav.length > 0 && (
               <>
                 <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
@@ -169,44 +220,19 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
                 {resourceNav.map((step) => renderNavLink(step))}
               </>
             )}
+            {premiumNav.length > 0 && (
+              <>
+                <span className="text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-[#475569] uppercase px-3 sm:px-5 mt-4 mb-2">
+                  Premium Features
+                </span>
+                {premiumNav.map((item) => renderNavLink(item))}
+              </>
+            )}
           </div>
 
           <SidebarPromos />
 
-          {upgradeNav.length > 0 && (
-            <div className="flex flex-col mx-1 sm:mx-2 mt-4">
-              <div className="bg-[#0A0A0B] border border-accent/20 rounded-[14px] p-3 sm:p-4 flex flex-col gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
-                <div className="flex items-center gap-2 mb-1 px-1">
-                  <Sparkles className="text-accent shrink-0" size={16} strokeWidth={2} />
-                  <span className="text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.15em] text-accent uppercase">
-                    {premiumSectionLabel}
-                  </span>
-                </div>
-                {upgradeNav.map((step) => {
-                  const isActive = pathname === step.path;
-                  const Icon = getNavIcon(step.icon);
-                  return (
-                    <Link
-                      key={step.path}
-                      href={step.path}
-                      onClick={handleNavClick}
-                      className={clsx(
-                        "flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-3.5 rounded-full transition-all duration-300 border text-center",
-                        isActive
-                          ? "bg-accent/10 border-accent/40 text-accent"
-                          : "bg-[#111111] border-white/5 text-text-muted hover:border-white/10 hover:text-white"
-                      )}
-                    >
-                      <Icon size={16} strokeWidth={1.5} className="shrink-0" />
-                      <span className="text-[13px] sm:text-[14px] font-medium tracking-wide leading-tight">
-                        {step.label}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <ExclusiveOffersNavSection onNavigate={handleNavClick} />
 
           <div className="flex flex-col gap-3 mt-auto pt-4 sm:pt-6">
             {isFeatureEnabled("dopamine") && <LiveActivityTicker />}

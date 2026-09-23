@@ -1,3 +1,5 @@
+/* External provider response shapes vary by account and endpoint. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as cheerio from 'cheerio';
 
 /**
@@ -131,12 +133,14 @@ async function fetchRedditViaRapidAPI(keyword: string): Promise<any[]> {
         // Standard Reddit-like API
         posts = data.data.children.map((child: any) => {
             const d = child.data || child;
+            const rawUrl = d.url || d.permalink || "";
+            const url = rawUrl.startsWith("http") ? rawUrl : rawUrl ? `https://reddit.com${rawUrl}` : "";
             return {
-                id: generateStableId(d.url || d.permalink || '', Math.random().toString(36).substring(2, 10)),
+                id: generateStableId(url, Math.random().toString(36).substring(2, 10)),
                 platform: 'Reddit',
                 title: d.title || '',
                 text: d.selftext || d.body || d.title || '',
-                url: d.url || d.permalink ? `https://reddit.com${d.permalink}` : '',
+                url,
                 engagement: d.score || d.ups || Math.floor(Math.random() * 200) + 10,
             };
         });

@@ -12,11 +12,19 @@ interface SuccessCelebrationProps {
 
 const CONFETTI_COLORS = ["#EAB308", "#10B981", "#6366F1", "#F59E0B", "#22D3EE", "#A855F7"];
 
-function ConfettiParticle({ delay, color }: { delay: number; color: string }) {
-  const x = (Math.random() - 0.5) * 300;
-  const y = -(Math.random() * 200 + 100);
-  const rotation = Math.random() * 720 - 360;
-
+function ConfettiParticle({
+  delay,
+  color,
+  x,
+  y,
+  rotation,
+}: {
+  delay: number;
+  color: string;
+  x: number;
+  y: number;
+  rotation: number;
+}) {
   return (
     <motion.div
       initial={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
@@ -52,6 +60,9 @@ export function SuccessCelebration({ show, title, subtitle, onDone }: SuccessCel
                   key={i}
                   delay={i * 0.05}
                   color={CONFETTI_COLORS[i % CONFETTI_COLORS.length]}
+                  x={(i - 9.5) * 16}
+                  y={-(110 + (i % 5) * 24)}
+                  rotation={(i % 2 === 0 ? 1 : -1) * (180 + i * 27)}
                 />
               ))}
               <motion.div

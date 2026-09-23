@@ -13,11 +13,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { keyword } = body;
+    const body = await req.json().catch(() => ({}));
+    const keyword = typeof body.keyword === "string" ? body.keyword.trim() : "";
 
     if (!keyword) {
       return NextResponse.json({ error: "Niche keyword required" }, { status: 400 });
+    }
+    if (keyword.length > 200) {
+      return NextResponse.json({ error: "Keyword is too long" }, { status: 400 });
     }
 
     let variations: string[] = [];
@@ -29,7 +32,9 @@ export async function POST(req: Request) {
       .maybeSingle();
 
     if (existingVariations) {
-      variations = existingVariations.variations;
+      variations = Array.isArray(existingVariations.variations)
+        ? existingVariations.variations.filter((value: unknown): value is string => typeof value === "string" && value.trim().length > 0)
+        : [];
     } else {
       variations = await expandKeywords(keyword);
       await supabase.from("keyword_variations").insert([
@@ -39,6 +44,10 @@ export async function POST(req: Request) {
           user_id: user.id,
         },
       ]);
+    }
+
+    if (variations.length === 0) {
+      return NextResponse.json({ error: "No topic variations were generated" }, { status: 502 });
     }
 
     await supabase.from("search_history").insert([{ keyword, user_id: user.id }]);

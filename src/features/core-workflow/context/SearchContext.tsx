@@ -31,19 +31,19 @@ interface SearchContextType {
     activeChip: string;
     setActiveChip: (c: string) => void;
     postsByVariation: Record<string, Ad[]>;
-    setPostsByVariation: (p: Record<string, Ad[]>) => void;
+    setPostsByVariation: React.Dispatch<React.SetStateAction<Record<string, Ad[]>>>;
     activityByVariation: Record<string, string>;
-    setActivityByVariation: (a: Record<string, string>) => void;
+    setActivityByVariation: React.Dispatch<React.SetStateAction<Record<string, string>>>;
     analysisByVariation: Record<string, AnalysisData>;
-    setAnalysisByVariation: (a: Record<string, AnalysisData>) => void;
+    setAnalysisByVariation: React.Dispatch<React.SetStateAction<Record<string, AnalysisData>>>;
     affiliateLink: string;
     setAffiliateLink: (l: string) => void;
     expandedPostId: string | null;
     setExpandedPostId: (id: string | null) => void;
     repliesByPostId: Record<string, string[]>;
-    setRepliesByPostId: (r: Record<string, string[]>) => void;
+    setRepliesByPostId: React.Dispatch<React.SetStateAction<Record<string, string[]>>>;
     selectedAds: Ad[];
-    setSelectedAds: (p: Ad[]) => void;
+    setSelectedAds: React.Dispatch<React.SetStateAction<Ad[]>>;
     history: string[];
     addToHistory: (k: string) => void;
     resetSession: () => Promise<void>;
@@ -73,13 +73,13 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
                 const savedVariations = localStorage.getItem(storageKeys.workflowVariations);
                 const savedChip = localStorage.getItem(storageKeys.workflowChip);
                 const savedAffiliate = localStorage.getItem(storageKeys.workflowAffiliate);
-                const savedSelected = localStorage.getItem(storageKeys.workflowSelectedPosts);
 
                 if (savedKeyword) setKeyword(savedKeyword);
                 if (savedVariations) setVariations(JSON.parse(savedVariations));
                 if (savedChip) setActiveChip(savedChip);
                 if (savedAffiliate) setAffiliateLink(savedAffiliate);
-                if (savedSelected) setSelectedAds(JSON.parse(savedSelected));
+                // Selected ads are intentionally session-only. Restoring them from
+                // storage would unlock the replies step without a fresh radar run.
 
                 // Fetch real history from Supabase
                 const { data: { user } } = await supabase.auth.getUser();
@@ -148,9 +148,13 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     }, [keyword, variations, activeChip, affiliateLink, selectedAds]);
 
     const addToHistory = async (k: string) => {
-        const newHistory = [k, ...history.filter(h => h !== k)].slice(0, 5);
-        setHistory(newHistory);
-        localStorage.setItem(storageKeys.workflowHistory, JSON.stringify(newHistory));
+        const normalized = k.trim();
+        if (!normalized) return;
+        setHistory((current) => {
+            const newHistory = [normalized, ...current.filter(h => h !== normalized)].slice(0, 5);
+            localStorage.setItem(storageKeys.workflowHistory, JSON.stringify(newHistory));
+            return newHistory;
+        });
     };
 
     const resetSession = async () => {
@@ -165,6 +169,10 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
         setRepliesByPostId({});
         setSelectedAds([]);
         setHistory([]);
+        localStorage.removeItem(storageKeys.workflowKeyword);
+        localStorage.removeItem(storageKeys.workflowVariations);
+        localStorage.removeItem(storageKeys.workflowChip);
+        localStorage.removeItem(storageKeys.workflowAffiliate);
         localStorage.removeItem(storageKeys.workflowHistory);
         localStorage.removeItem(storageKeys.workflowSelectedPosts);
         await supabase.auth.signOut();

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    MessageSquare, Sparkles, RefreshCw, ExternalLink,
+    MessageSquare, RefreshCw, ExternalLink,
     Copy, Check, ChevronUp, ChevronDown, Link as LinkIcon,
     Radar, Trash2, ArrowLeft, Loader2
 } from "lucide-react";
@@ -38,10 +38,12 @@ export default function RepliesPage() {
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
     const [showCelebration, setShowCelebration] = useState(false);
-    const [totalGenerated, setTotalGenerated] = useState(0);
+    const [, setTotalGenerated] = useState(0);
+    const [error, setError] = useState("");
 
     const handleGenerate = async (post: Ad) => {
         setLoadingReplyId(post.id);
+        setError("");
         setExpandedIds(prev => new Set(prev).add(post.id));
 
         try {
@@ -50,16 +52,21 @@ export default function RepliesPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ads: [post], affiliateLink: affiliateLink || "" })
             });
-            const data = await resp.json();
+            const data = await resp.json().catch(() => ({}));
             const result = data.results?.[0];
-            if (result?.replies) {
-                setRepliesByPostId({ ...repliesByPostId, [post.id]: result.replies });
-                const newTotal = totalGenerated + 1;
-                setTotalGenerated(newTotal);
-                if (newTotal === 1) setShowCelebration(true);
+            if (resp.ok && Array.isArray(result?.replies)) {
+                setRepliesByPostId(current => ({ ...current, [post.id]: result.replies }));
+                setTotalGenerated(current => {
+                    const newTotal = current + 1;
+                    if (newTotal === 1) setShowCelebration(true);
+                    return newTotal;
+                });
+            } else {
+                setError(data.error || "We couldn't create replies. Please try again.");
             }
         } catch (e) {
             console.error(e);
+            setError("We couldn't connect. Check your internet and try again.");
         } finally {
             setLoadingReplyId(null);
         }
@@ -73,20 +80,25 @@ export default function RepliesPage() {
         });
     };
 
-    const [copyCount, setCopyCount] = useState(0);
+    const [, setCopyCount] = useState(0);
     const [showCopyWin, setShowCopyWin] = useState(false);
 
     const handleCopy = (text: string, id: string) => {
-        navigator.clipboard.writeText(text);
-        setCopiedId(id);
-        const newCount = copyCount + 1;
-        setCopyCount(newCount);
-        if (newCount === 3) setShowCopyWin(true);
-        setTimeout(() => setCopiedId(null), 2000);
+        navigator.clipboard.writeText(text)
+            .then(() => {
+                setCopiedId(id);
+                setCopyCount(current => {
+                    const newCount = current + 1;
+                    if (newCount === 3) setShowCopyWin(true);
+                    return newCount;
+                });
+                setTimeout(() => setCopiedId(null), 2000);
+            })
+            .catch(() => setError("Copy was blocked by the browser. Select the reply text and copy it manually."));
     };
 
     const removePost = (id: string) => {
-        setSelectedAds(selectedAds.filter((p: Ad) => p.id !== id));
+        setSelectedAds(current => current.filter((p: Ad) => p.id !== id));
     };
 
     const renderFormattedReply = (text: string) => {
@@ -169,6 +181,7 @@ export default function RepliesPage() {
                     />
                 </div>
             </header>
+            {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
 
             {/* Ad cards */}
             <div className="flex flex-col gap-4">

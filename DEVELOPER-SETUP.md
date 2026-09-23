@@ -14,6 +14,21 @@ A white-label Next.js + Supabase app. Auth, onboarding, sidebar, and promo slots
 
 Do **not** edit Shell/Sidebar unless you have to — change `src/config/` instead.
 
+The feature catalog is the union of the analyzed app folders: foundation, affiliate/reply workflow, content and publishing, image and link affiliate, B2B outreach, bridge and traffic, digital products, and premium upsells. Feature modules are normalized under `src/features/<module>/`; keep route files in `src/app/` thin and place feature pages, components, and logic in the matching module folder. The catalog describes the remaining port work for modules that are not already shipped in this skeleton.
+
+The app folders contained no populated local secrets. Do not invent or copy secret values; obtain provider credentials from the appropriate dashboard and keep them in local or deployment environment settings.
+
+### Feature families in the union
+
+- **Foundation:** built-in auth, onboarding, home, and support; plus `training`, `dopamine`, and `scale-upsell`
+- **Affiliate/reply workflow:** `core-workflow`, `extraction-workflow`
+- **Content and publishing:** `blog-builder`, `article-wizard`, `article-images`, `article-publish`, `portfolio`, `comment-pack`
+- **Image and link affiliate:** `image-forge`, `asset-activator`, `money-links-vault`, `money-page`, `launchpad`
+- **B2B outreach:** `b2b-outreach`
+- **Bridge and traffic:** `wealth-sync`, `traffic-hub`, `traffic-pins`, `income-calculator`, `results`
+- **Digital products:** `product-wizard`, `niche-finder`
+- **Premium upsells and account protection:** `premium-dfy`, `premium-dfy-profit`, `premium-instant`, `premium-autopilot`, `premium-10x`/`premium-social`, `premium-infinite`, `premium-automation`, `premium-recurring`, `premium-accelerator`, `premium-license-rights`, `protector`
+
 ---
 
 ## Steps (do in order)
@@ -49,7 +64,7 @@ Optional preview without login: `DEV_BYPASS_AUTH=true` in `.env.local` (remove b
 | `NEXT_PUBLIC_PRODUCT_NAME` | Software name shown in the UI |
 | `WEBHOOK_SIGNUP_URL` | Optional — Make.com / Zapier on signup |
 
-Add API keys **only for features you enable** (see Step 7 and catalog appendix). Copy names from `.env.local.example`.
+Add API keys **only for features you enable** (see Step 7, Appendix D, and the catalog appendix). Copy names from `.env.local.example`.
 
 ---
 
@@ -100,6 +115,10 @@ Edit these in order. Product **name** comes from `NEXT_PUBLIC_PRODUCT_NAME` (not
 | `src/config/promos.config.ts` | Ad slots (URLs + copy) — see Step 9 |
 | `src/config/dopamine.config.ts` | Engagement widgets (if `dopamine` enabled) |
 | `src/config/social-proof.config.ts` | Keep `enabled: false` unless client approves |
+| `src/config/dashboard.config.ts` | Home dashboard copy and setup checklist |
+| `src/config/faq.config.ts` | FAQ sections and answers |
+| `src/config/offers.config.ts` | Offer-library labels and empty states |
+| `src/config/webhooks.config.ts` | Optional signup webhook wiring |
 | `public/` | Logo, favicon |
 
 ---
@@ -242,6 +261,21 @@ src/
 
 **Adding a feature manually:** create `src/features/my-feature/` → add ID to `FEATURE_IDS` → nav item with `feature: "my-feature"` → `FeatureGuard` on route.
 
+### Public route families
+
+Feature modules can add public, shareable content under these route families:
+
+- `/sites/[siteSlug]` — hosted blog or site pages
+- `/<userHandle>/sites/...` — user-scoped hosted site pages
+- `/m/[slug]` — published money or conversion pages
+- `/s/[slug]` — published digital-product sales pages
+- `/review/[slug]` — published affiliate bridge/review pages
+- `/article/[slug]` — shared article or comment-pack viewers
+- `/embed/...` — embeddable public content
+- `/dfy/[id]` — shareable DFY campaign pages; the base `/dfy` page remains protected
+
+Auth routes (`/login`, `/signup`, `/forgot-password`, `/reset-password`, and `/auth/callback`) are public utility routes. API paths reach their handlers without the page gate, but each authenticated API must still use `getApiUser` and `featureApiGuard`. Other app pages are protected by the proxy and onboarding gate.
+
 ---
 
 ## Appendix B — Config files (quick reference)
@@ -250,9 +284,13 @@ src/
 src/config/
   brand.config.ts
   support.config.ts
+  dashboard.config.ts
+  faq.config.ts
+  offers.config.ts
   training.config.ts
   training-content.config.ts
   promos.config.ts
+  webhooks.config.ts
   dopamine.config.ts
   onboarding-content.ts
   navigation.config.ts
@@ -260,6 +298,75 @@ src/config/
   features.config.example.ts  ← preset stacks to copy
   social-proof.config.ts
 ```
+
+`src/features/` is the normalized home for feature modules. Keep module-specific pages, components, and server/client logic together there; use `src/app/` for thin route wrappers and `src/config/` for product-level copy, branding, navigation, feature selection, and integrations.
+
+---
+
+## Appendix D — Environment variable union
+
+The two env files contain the same deduplicated union of variable names. `.env.local` preserves its existing values; `.env.local.example` leaves credentials blank or commented. The app folders contained no populated local secrets. Never invent or copy secret values—fill only the variables required by enabled features from provider dashboards.
+
+### Core and auth
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_PRODUCT_NAME`
+- `WEBHOOK_SIGNUP_URL`
+- `APP_URL`
+- `NEXT_PUBLIC_SITE_URL`
+- `DEV_BYPASS_AUTH`
+
+### AI, image, and scraping providers
+
+- `RAPIDAPI_KEY`
+- `RAPIDAPI_HOST`
+- `RAPIDAPI_HOST_CHATGPT`
+- `RAPIDAPI_HOST_REDDIT`
+- `RAPIDAPI_HOST_YOUTUBE`
+- `RAPIDAPI_HOST_IMAGE`
+- `RAPIDAPI_IMAGE_HOST`
+- `RAPIDAPI_IMAGE_PATH`
+- `RAPIDAPI_NANO_MODEL`
+- `OPENAI_API_KEY`
+- `GEMINI_API_KEY`
+- `GEMINI_IMAGE_MODEL`
+- `PIXABAY_API_KEY`
+- `SCRAPERAPI_KEY`
+- `SCRAPER_API_KEY`
+
+### Support, product integrations, limits, and seeds
+
+- `FRESHDESK_DOMAIN`
+- `FRESHDESK_API_KEY`
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+- `YOUTUBE_API_KEY`
+- `PINTEREST_TOKEN`
+- `INSTAGRAM_TOKEN`
+- `STOCK_API_KEY`
+- `TEMPLATE_OWNER_ID`
+- `ACCELERATOR_SEED_SECRET`
+- `RECURRING_SEED_SECRET`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+- `NEXT_PUBLIC_SPECIALIST_POPUP_PREVIEW_SECRET`
+- `IMAGE_RESOLUTION_CONCURRENCY`
+- `TEXT_GENERATION_CONCURRENCY`
+- `NEXT_PUBLIC_DAILY_EMAIL_LIMIT`
+- `NEXT_PUBLIC_DAILY_LEAD_LIMIT`
+- `NEXT_PUBLIC_DAILY_SEARCH_LIMIT`
+- `NEXT_PUBLIC_LEADS_PER_SEARCH`
+
+### Script-only auth setup
+
+- `SUPABASE_ACCESS_TOKEN`
+- `PROJECT_REF`
+- `SUPABASE_PROJECT_REF` (legacy alias accepted by the auth setup script)
+
+`NODE_ENV` is supplied by the runtime and is intentionally not part of the local env union. Vimeo IDs and other client content belong in config files, not environment variables.
 
 ---
 

@@ -1,6 +1,19 @@
-export async function callChatGPT(messages: { role: string; content: string }[]) {
-    const apiKey = process.env.RAPIDAPI_KEY;
-    const host = process.env.RAPIDAPI_HOST_CHATGPT || 'chatgpt-42.p.rapidapi.com';
+/* External provider payloads are normalized at the boundary below. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type ChatMessage = { role: string; content: string };
+
+function parseJsonResponse<T>(result: string): T {
+    const cleaned = result
+        .replace(/```(?:json)?/gi, "")
+        .trim();
+    const first = Math.min(...[cleaned.indexOf("{"), cleaned.indexOf("[")].filter((index) => index >= 0));
+    const last = Math.max(cleaned.lastIndexOf("}"), cleaned.lastIndexOf("]"));
+    return JSON.parse(first >= 0 && last >= first ? cleaned.slice(first, last + 1) : cleaned) as T;
+}
+
+export async function callChatGPT(messages: ChatMessage[]) {
+    const apiKey = process.env.RAPIDAPI_KEY?.trim();
+    const host = process.env.RAPIDAPI_HOST_CHATGPT?.trim() || "chatgpt-42.p.rapidapi.com";
 
     if (!apiKey) {
         throw new Error("Missing RAPIDAPI_KEY for ChatGPT");
@@ -9,28 +22,32 @@ export async function callChatGPT(messages: { role: string; content: string }[])
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
 
-    const response = await fetch(`https://${host}/gpt4`, {
-        method: 'POST',
-        headers: {
-            'x-rapidapi-key': apiKey,
-            'x-rapidapi-host': host,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            messages: messages,
-            web_access: false
-        }),
-        signal: controller.signal
-    });
-
-    clearTimeout(timeout);
+    let response: Response;
+    try {
+        response = await fetch(`https://${host}/gpt4`, {
+            method: "POST",
+            headers: {
+                "x-rapidapi-key": apiKey,
+                "x-rapidapi-host": host,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ messages, web_access: false }),
+            signal: controller.signal,
+        });
+    } finally {
+        clearTimeout(timeout);
+    }
 
     if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`ChatGPT API Error: ${response.status} - ${errorText}`);
     }
 
-    const data = await response.json();
+    const data = await response.json() as {
+        result?: unknown;
+        response?: unknown;
+        choices?: { message?: { content?: unknown } }[];
+    };
     console.log(`ChatGPT API Response (${host}):`, JSON.stringify(data).substring(0, 200) + "...");
 
     const result = data.result || data.choices?.[0]?.message?.content || data.response || null;
@@ -40,7 +57,7 @@ export async function callChatGPT(messages: { role: string; content: string }[])
         throw new Error("ChatGPT API Error: Unexpected response structure");
     }
 
-    return typeof result === 'string' ? result : JSON.stringify(result);
+    return typeof result === "string" ? result : JSON.stringify(result);
 }
 
 export async function expandKeywords(keyword: string): Promise<string[]> {
@@ -48,9 +65,13 @@ export async function expandKeywords(keyword: string): Promise<string[]> {
 
     const result = await callChatGPT([{ role: "user", content: prompt }]);
     try {
-        const cleaned = result.replace(/```json|```/g, '').trim();
-        return JSON.parse(cleaned);
-    } catch (e) {
+        const parsed = parseJsonResponse<unknown>(result);
+        if (!Array.isArray(parsed)) throw new Error("Expected an array");
+        const variations = [...new Set(parsed.filter((item): item is string => typeof item === "string")
+            .map((item) => item.trim()).filter(Boolean))];
+        if (variations.length === 0) throw new Error("No variations returned");
+        return variations.slice(0, 12);
+    } catch {
         console.error("Failed to parse keyword variations:", result);
         throw new Error("Failed to process market variations. Please try again.");
     }
@@ -65,10 +86,20 @@ export async function classifyActivity(keyword: string, sampleData: string): Pro
 
     try {
         const result = await callChatGPT([{ role: "user", content: prompt }]);
-        const cleaned = result.replace(/```json|```/g, '').trim();
-        return JSON.parse(cleaned);
-    } catch (e) {
-        console.warn("classifyActivity failed, using fallback:", e);
+        const parsed = parseJsonResponse<{
+            level?: unknown;
+            count?: unknown;
+            type?: unknown;
+            classification?: unknown;
+        }>(result);
+        return {
+            level: typeof parsed.level === "string" ? parsed.level : "Active",
+            count: typeof parsed.count === "number" && Number.isFinite(parsed.count) ? Math.max(0, Math.round(parsed.count)) : 0,
+            type: typeof parsed.type === "string" ? parsed.type : "Questions",
+            classification: typeof parsed.classification === "string" ? parsed.classification : "",
+        };
+    } catch {
+        console.warn("classifyActivity failed, using fallback");
         const angles = [
             { type: "Questions", text: `Users searching for "${keyword}" are primarily looking for comparisons, honest reviews, and step-by-step guides. Common frustrations include outdated information and conflicting advice.` },
             { type: "Recommendations", text: `The "${keyword}" community is actively sharing personal experiences and top picks. Most discussions revolve around cost-effectiveness and getting started easily.` },
@@ -112,9 +143,17 @@ export async function generateReplies(posts: any[], affiliateLink: string): Prom
 
     const result = await callChatGPT([{ role: "user", content: prompt }]);
     try {
-        const cleaned = result.replace(/```json|```/g, '').trim();
-        return JSON.parse(cleaned);
-    } catch (e) {
+        const parsed = parseJsonResponse<unknown>(result);
+        if (!Array.isArray(parsed)) throw new Error("Expected an array");
+        return parsed.filter((item): item is { id: string; replies: string[] } =>
+            typeof item === "object" && item !== null &&
+            typeof (item as { id?: unknown }).id === "string" &&
+            Array.isArray((item as { replies?: unknown }).replies)
+        ).map((item) => ({
+            ...item,
+            replies: item.replies.filter((reply): reply is string => typeof reply === "string").slice(0, 3),
+        }));
+    } catch {
         console.error("Generation failed:", result);
         return [];
     }

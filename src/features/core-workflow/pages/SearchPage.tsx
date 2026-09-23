@@ -11,19 +11,26 @@ export default function SearchPage() {
     const {
         keyword, setKeyword,
         setVariations, setPostsByVariation, setActivityByVariation, setActiveChip,
+        setAnalysisByVariation, setSelectedAds,
         history, addToHistory
     } = useSearch();
     const [loading, setLoading] = useState(false);
     const [showCelebration, setShowCelebration] = useState(false);
     const [foundCount, setFoundCount] = useState(0);
+    const [error, setError] = useState("");
     const router = useRouter();
 
     const handleSearch = async (val?: string) => {
-        const searchVal = val || keyword;
+        const searchVal = (val || keyword).trim();
         if (!searchVal) return;
 
         setLoading(true);
+        setError("");
         addToHistory(searchVal);
+        setPostsByVariation({});
+        setActivityByVariation({});
+        setAnalysisByVariation({});
+        setSelectedAds([]);
 
         try {
             const resp = await fetch("/api/search", {
@@ -31,20 +38,22 @@ export default function SearchPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ keyword: searchVal })
             });
-            const data = await resp.json();
+            const data = await resp.json().catch(() => ({}));
 
             if (!resp.ok) {
-                alert(data.error || "Search failed. Please try again.");
+                setError(data.error || "Search failed. Please try again.");
                 return;
             }
 
-            setVariations(data.variations || []);
-            setActiveChip(data.variations?.[0] || "");
-            setFoundCount(data.variations?.length || 0);
-            setShowCelebration(true);
+            const nextVariations = Array.isArray(data.variations) ? data.variations : [];
+            setVariations(nextVariations);
+            setActiveChip(nextVariations[0] || "");
+            setFoundCount(nextVariations.length);
+            if (nextVariations.length > 0) setShowCelebration(true);
+            else setError("No topic variations were returned. Try a more specific topic.");
         } catch (e) {
             console.error(e);
-            alert("A network error occurred. Please check your connection.");
+            setError("A network error occurred. Please check your connection.");
         } finally {
             setLoading(false);
         }
@@ -110,6 +119,7 @@ export default function SearchPage() {
                         </div>
                     )}
                 </button>
+                {error && <p className="text-sm text-red-400 text-center" role="alert">{error}</p>}
             </div>
 
             {/* Recent Searches */}

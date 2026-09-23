@@ -1,5 +1,7 @@
 "use client";
 
+import { createElement } from "react";
+import Image from "next/image";
 import { getNavIcon } from "@/lib/nav-icons";
 import { brand } from "@/config/brand.config";
 
@@ -33,14 +35,26 @@ const SIZES = {
 
 export function BrandLogo({ size = "sm", showTagline = true, compact = false }: BrandLogoProps) {
   const s = SIZES[size];
-  const Icon = getNavIcon(brand.logo.icon);
+  const Icon = getNavIcon(brand.logo.icon ?? "Target");
+  const logoSrc = brand.logo.src || brand.logo.image;
+  const useImageLogo = brand.logo.type === "image" && Boolean(logoSrc);
 
   return (
     <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
       <div
         className={`${s.box} bg-accent flex items-center justify-center rounded-lg shadow-gold shrink-0`}
       >
-        <Icon size={s.icon} className="text-black" />
+        {useImageLogo ? (
+          <Image
+            src={logoSrc ?? ""}
+            alt={brand.logo.alt ?? `${brand.productName} logo`}
+            width={s.icon * 2}
+            height={s.icon * 2}
+            className="max-h-full max-w-full rounded-md object-contain p-1"
+          />
+        ) : (
+          createElement(Icon, { size: s.icon, className: "text-black" })
+        )}
       </div>
       <div className="flex flex-col min-w-0">
         <span

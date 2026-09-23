@@ -4,13 +4,17 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { isFeatureEnabled } from "@/config/features.config";
 import { Sidebar } from "./Sidebar";
 import { BrandLogo } from "./BrandLogo";
+import { BottomNav } from "./BottomNav";
+import { isPublicRoutePath } from "@/lib/public-routes";
 import {
   GlobalTopPromo,
   GlobalFooterPromo,
   PromoOrchestrator,
 } from "./PromoOrchestrator";
+import { SpecialistWelcomePopup } from "@/components/ui/SpecialistWelcomePopup";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -26,7 +30,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/auth/");
 
   useEffect(() => {
-    setSidebarOpen(false);
+    const frame = window.requestAnimationFrame(() => setSidebarOpen(false));
+    return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 
   useEffect(() => {
@@ -38,7 +43,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     };
   }, [sidebarOpen]);
 
-  if (isAuthPage) {
+  if (isAuthPage || isPublicRoutePath(pathname)) {
     return <>{children}</>;
   }
 
@@ -72,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth relative">
-          <div className="px-4 sm:px-6 md:px-10 lg:px-12 pt-4 sm:pt-6 lg:pt-10 pb-10 sm:pb-12 lg:pb-16 max-w-7xl mx-auto min-h-full flex flex-col w-full">
+          <div className="px-4 sm:px-6 md:px-10 lg:px-12 pt-4 sm:pt-6 lg:pt-10 pb-24 sm:pb-28 lg:pb-16 max-w-7xl mx-auto min-h-full flex flex-col w-full">
             <GlobalTopPromo />
             {children}
             <div className="mt-auto pt-10 sm:pt-16">
@@ -82,7 +87,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
+      <BottomNav />
       <PromoOrchestrator />
+      {isFeatureEnabled("dopamine") ? <SpecialistWelcomePopup /> : null}
     </div>
   );
 }
