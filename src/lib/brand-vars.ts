@@ -3,13 +3,33 @@ import { brand } from "@/config/brand.config";
 const SKELETON_COLOR_DEFAULTS = {
   text: "#F8FAFC",
   textSecondary: "#94A3B8",
-  textMuted: "#64748B",
+  textMuted: "#78889E",
   textOnAccent: "#000000",
   border: "#242427",
   glass: "rgba(22, 22, 24, 0.8)",
 } as const;
 
-/** CSS custom properties derived from brand.config — inject via BrandStyleProvider */
+function fontStack(name: string): string {
+  const family = name.trim().replace(/['"]/g, "");
+  return `'${family}', sans-serif`;
+}
+
+function googleFamilyParam(name: string, weights: string): string {
+  return `family=${name.trim().replace(/\s+/g, "+")}:wght@${weights}`;
+}
+
+/** Google Fonts stylesheet for brand.fonts. Render from the root layout. */
+export function getBrandFontStylesheetHref(): string {
+  const brandFont = brand.fonts.brand.trim();
+  const uiFont = brand.fonts.ui.trim();
+  const families =
+    brandFont.toLowerCase() === uiFont.toLowerCase()
+      ? [googleFamilyParam(uiFont, "400;500;600;700")]
+      : [googleFamilyParam(uiFont, "400;500;600;700"), googleFamilyParam(brandFont, "500;600;700")];
+  return `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
+}
+
+/** CSS custom properties derived from brand.config — set on <html> in the root layout. */
 export function getBrandCssVars(): Record<string, string> {
   const colors = brand.colors;
 
@@ -29,6 +49,8 @@ export function getBrandCssVars(): Record<string, string> {
     "--text-secondary": colors.textSecondary ?? SKELETON_COLOR_DEFAULTS.textSecondary,
     "--text-muted": colors.textMuted ?? SKELETON_COLOR_DEFAULTS.textMuted,
     "--text-on-accent": colors.textOnAccent ?? SKELETON_COLOR_DEFAULTS.textOnAccent,
+    "--font-brand": fontStack(brand.fonts.brand),
+    "--font-ui": fontStack(brand.fonts.ui),
   };
 }
 

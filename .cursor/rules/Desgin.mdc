@@ -32,6 +32,8 @@ Use the existing design system as a reusable foundation while giving every new a
 
 Consistency within the current application is mandatory. Visual similarity to other applications built from the skeleton is not.
 
-Before implementation, document the selected design direction and update the app-specific tokens and styles. Then use that design system consistently throughout the application.
+Before implementation, copy `docs/DESIGN_DIRECTION.template.md` to `DESIGN_DIRECTION.md` and fill it in. The permanent foundation lives in `docs/DESIGN_SYSTEM.md`. Then update the app-specific tokens in `src/config/brand.config.ts` and use that direction consistently.
+
+New pages use the shared components in `src/components/ui` (`Button`, `Input`, `Select`, `Checkbox`, `FormField`, `Card`, `Badge`, `Alert`, `EmptyState`, `Modal`, `Tabs`, `Table`, `Skeleton`, `PageHeader`, `PageContainer`, `SectionHeader`) and semantic theme tokens. Do not invent a new button, card, or field treatment on a single page.
 
 Do not launch a local browser or perform browser-based validation unless explicitly requested.

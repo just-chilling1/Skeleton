@@ -60,7 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <Sidebar mobileOpen={sidebarOpen} onMobileClose={() => setSidebarOpen(false)} />
 
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden transition-[padding] duration-300 lg:pl-[var(--sidebar-w)]">
         <header className="lg:hidden sticky top-0 z-30 flex items-center gap-3 px-4 py-3 border-b border-border-dim bg-page/95 backdrop-blur-md shrink-0">
           <button
             type="button"

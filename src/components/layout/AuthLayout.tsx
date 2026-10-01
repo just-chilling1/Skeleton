@@ -31,7 +31,7 @@ export function AuthLayout({ children, subtitle }: AuthLayoutProps) {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="glass-card p-6 sm:p-8 lg:p-10 flex flex-col gap-6 sm:gap-8 border-[#141414] shadow-2xl">
+        <div className="glass-card p-6 sm:p-8 lg:p-10 flex flex-col gap-6 sm:gap-8 border-border-dim shadow-2xl">
           <div className="flex flex-col items-center gap-4 text-center">
             <BrandLogo size="lg" showTagline={false} />
             {subtitle && <p className="text-sm text-text-secondary">{subtitle}</p>}

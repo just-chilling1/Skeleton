@@ -1,8 +1,8 @@
 import type { FeatureId } from "./features.config";
 
 /**
- * Example presets — copy into enabledFeatures in features.config.ts.
- * Pick the stack that matches the product you are building.
+ * Optional feature presets — copy one list into enabledFeatures in features.config.ts.
+ * Core skeleton is auth, the app shell, theme, and shared UI. Every module here is opt-in.
  */
 
 /** Affiliate reply workflow product */
@@ -39,7 +39,7 @@ export const contentSiteFeatures: FeatureId[] = [
   "premium-license-rights",
 ];
 
-/** Money-site / blog-builder product (BlackBox Cash and Secret Millionaire) */
+/** Money-site and blog-builder product */
 export const moneySiteFeatures: FeatureId[] = [
   "training",
   "blog-builder",
@@ -99,7 +99,7 @@ export const bridgeTrafficFeatures: FeatureId[] = [
   "protector",
 ];
 
-/** NullPing-style asset activation and traffic product */
+/** Asset activation and traffic product */
 export const nullPingAssetFeatures: FeatureId[] = [
   "training",
   "asset-activator",
@@ -113,7 +113,7 @@ export const nullPingAssetFeatures: FeatureId[] = [
   "protector",
 ];
 
-/** YouTube comment-pack product (Robinhood / Gold Rush) */
+/** Comment-pack and outreach product */
 export const youtubeCommentFeatures: FeatureId[] = [
   "training",
   "extraction-workflow",

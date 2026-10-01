@@ -6,7 +6,10 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "setup:supabase-auth": "node scripts/apply-supabase-auth-setup.mjs"
+    "setup:supabase-auth": "node scripts/apply-supabase-auth-setup.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check:design": "node scripts/check-design.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",

@@ -169,7 +169,7 @@ Enable in features.config.ts, wire navigation.config.ts.
 Use brand.productName for all UI copy.
 ```
 
-Repeat until every enabled feature works in the browser.
+Repeat until every enabled feature is implemented. Check the work with `npm run lint` and `npm run typecheck`. Open the app in a browser only when asked to check it locally.
 
 ---
 

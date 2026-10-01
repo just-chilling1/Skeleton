@@ -43,7 +43,7 @@ export default function ScaleTrainingPage() {
                     href={CTA_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative inline-flex items-center gap-3 bg-accent hover:bg-yellow-500 text-black font-bold text-lg px-10 py-5 rounded-xl transition-all shadow-gold hover:shadow-[0_0_40px_rgba(234,179,8,0.3)]"
+                    className="group relative inline-flex items-center gap-3 bg-accent hover:bg-yellow-500 text-black font-bold text-lg px-10 py-5 rounded-xl transition-all shadow-brand hover:shadow-[0_0_40px_rgba(234,179,8,0.3)]"
                 >
                     <span className="brand-font tracking-wide">Click Here To Access Training</span>
                     <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />

@@ -70,7 +70,7 @@ export const brand: BrandConfig = {
     authPage: "#0A0A0B",
     text: "#F8FAFC",
     textSecondary: "#94A3B8",
-    textMuted: "#64748B",
+    textMuted: "#78889E",
     textOnAccent: "#000000",
     border: "#242427",
     glass: "rgba(22, 22, 24, 0.8)",

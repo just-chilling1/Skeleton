@@ -150,7 +150,7 @@ function PartnerOfferModal({
 
   return (
     <div className="fixed inset-0 z-[400] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85">
-      <div className="max-w-lg w-full max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-white/10 bg-[#111] p-5 sm:p-8 shadow-2xl safe-bottom">
+      <div className="max-w-lg w-full max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-white/10 bg-sidebar p-5 sm:p-8 shadow-2xl safe-bottom">
         <span className="text-xs font-black text-accent uppercase tracking-widest">
           {partnerOffer.badge}
         </span>

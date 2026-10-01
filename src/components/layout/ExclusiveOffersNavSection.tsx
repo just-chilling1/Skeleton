@@ -10,6 +10,7 @@ import { premiumSectionLabel } from "@/config/navigation.config";
 
 interface ExclusiveOffersNavSectionProps {
   onNavigate?: () => void;
+  collapsed?: boolean;
 }
 
 function isActivePath(pathname: string, path: string): boolean {
@@ -22,18 +23,19 @@ function isActivePath(pathname: string, path: string): boolean {
  */
 export function ExclusiveOffersNavSection({
   onNavigate,
+  collapsed = false,
 }: ExclusiveOffersNavSectionProps) {
   const pathname = usePathname();
   const items = getVisibleUpgradeNav();
 
-  if (items.length === 0) return null;
+  if (items.length === 0 || collapsed) return null;
 
   return (
     <section
       aria-labelledby="exclusive-offers-heading"
       className="flex flex-col mx-1 sm:mx-2 mt-4"
     >
-      <div className="bg-[#0A0A0B] border border-accent/20 rounded-[14px] p-3 sm:p-4 flex flex-col gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
+      <div className="bg-page border border-accent/20 rounded-[14px] p-3 sm:p-4 flex flex-col gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
         <div className="flex items-center gap-2 mb-1 px-1">
           <Sparkles className="text-accent shrink-0" size={16} strokeWidth={2} />
           <span
@@ -57,7 +59,7 @@ export function ExclusiveOffersNavSection({
                 "flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-3.5 rounded-full transition-all duration-300 border text-center",
                 active
                   ? "bg-accent/10 border-accent/40 text-accent"
-                  : "bg-[#111111] border-white/5 text-text-muted hover:border-white/10 hover:text-white"
+                  : "bg-sidebar border-white/5 text-text-muted hover:border-white/10 hover:text-text-primary"
               )}
             >
               <Icon size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />

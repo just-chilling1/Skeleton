@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bundled agent skills are not application source.
+    ".agents/**",
+    ".cursor/**",
+    "graphify-out/**",
   ]),
 ]);
 

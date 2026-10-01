@@ -104,7 +104,7 @@ export default function SearchPage() {
                 <button
                     onClick={() => handleSearch()}
                     disabled={loading || !keyword}
-                    className="btn-primary w-full h-14 text-base rounded-xl shadow-gold font-bold tracking-wide"
+                    className="btn-primary w-full h-14 text-base rounded-xl shadow-brand font-bold tracking-wide"
                 >
                     {loading ? (
                         <div className="flex items-center gap-3">
