@@ -23,7 +23,6 @@ Connect → scan → extract dashboard. When enabled, this can replace the defau
 ## Components
 
 - `ConnectionStatus`
-- `ScanTerminal`
 - `ProfitTicker`
 - `GlobalNetworkMap`
 - `ExtractionWorkflowProvider`

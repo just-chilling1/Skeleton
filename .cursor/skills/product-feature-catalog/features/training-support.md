@@ -22,7 +22,7 @@ Training page with Vimeo modules, step-by-step guide, pro tips, checklist, and F
 | File | Content |
 |------|---------|
 | `training.config.ts` | Vimeo IDs, page title, external training URL |
-| `training-content.config.ts` | FAQ, steps, tips, checklist — set `trainingContentReady = true` at launch |
+| `training-content.config.ts` | FAQ, steps, tips, checklist |
 | `support.config.ts` | Email, contact URL, page copy |
 
 ## Env vars
