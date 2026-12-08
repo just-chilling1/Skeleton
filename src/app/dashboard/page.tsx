@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, GraduationCap, Headphones, Lightbulb, Mail, Play, Sparkles, Video } from "lucide-react";
+import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, Play, Sparkles, Video } from "lucide-react";
 import { dashboardConfig } from "@/config/dashboard.config";
 import { getFeatureMeta, isFeatureEnabled } from "@/config/features.config";
 import { homeNav, premiumSectionLabel } from "@/config/navigation.config";
-import { support } from "@/config/support.config";
 import { trainingContent } from "@/config/training.config";
 import { trainingProTips } from "@/config/training-content.config";
 import { DopamineDashboard } from "@/features/dopamine/DopamineDashboard";
+import { SupportContactCard } from "@/features/support/components/SupportContactCard";
 import { Card } from "@/components/ui/card";
 import { PageContainer, PageHeader, SectionHeader } from "@/components/ui/page";
 import { getVisiblePremiumNav, getVisibleWorkflowSteps } from "@/lib/features";
@@ -120,7 +120,7 @@ export default function DashboardPage() {
   const videos = trainingContent.videos;
   const [featured, ...rest] = videos;
   const [firstName, setFirstName] = useState("");
-  const contactHref = support.contactUrl || `mailto:${support.email}`;
+  const [userEmail, setUserEmail] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -131,6 +131,7 @@ export default function DashboardPage() {
         const metaName = data.user.user_metadata?.full_name as string | undefined;
         const name = metaName?.split(" ")[0] || data.user.email?.split("@")[0] || "";
         if (name) setFirstName(name);
+        if (data.user.email) setUserEmail(data.user.email);
       })
       .catch(() => {});
     return () => {
@@ -181,21 +182,7 @@ export default function DashboardPage() {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-8 xl:self-start">
-          <Card className="flex flex-col gap-4">
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-accent">
-                <Headphones size={18} aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h2 className="font-semibold text-text-primary">{support.headline}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-text-secondary">{support.subcopy}</p>
-              </div>
-            </div>
-            <a href={contactHref} className="btn-primary w-full">
-              <Mail size={18} aria-hidden />
-              {support.ctaLabel}
-            </a>
-          </Card>
+          <SupportContactCard initialEmail={userEmail} />
           <TipsCard />
           <PremiumCard />
         </aside>

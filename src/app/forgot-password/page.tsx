@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { Mail, ArrowLeft, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { AuthLayout } from "@/components/layout/AuthLayout";
-import { getAppUrl } from "@/lib/brand-vars";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -20,18 +18,18 @@ export default function ForgotPasswordPage() {
     setError(null);
 
     try {
-      const appUrl = getAppUrl();
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${appUrl}/auth/callback?next=/reset-password`,
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
       });
-
-      if (resetError) {
-        setError(resetError.message);
-      } else {
-        setSent(true);
+      const payload = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        throw new Error(payload.error || "An error occurred");
       }
-    } catch {
-      setError("An unexpected error occurred. Please try again.");
+      setSent(true);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -49,7 +47,8 @@ export default function ForgotPasswordPage() {
             <CheckCircle2 size={32} className="text-green-400" />
           </div>
           <p className="text-xs text-text-secondary text-center max-w-xs">
-            We sent a password reset link to <strong className="text-text-primary">{email}</strong>.
+            If an account exists for <strong className="text-text-primary">{email}</strong>, you&apos;ll
+            receive a password reset link shortly.
           </p>
           <Link href="/login" className="btn-primary w-full flex items-center justify-center gap-2">
             <ArrowLeft size={16} />

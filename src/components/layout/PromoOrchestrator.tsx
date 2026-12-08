@@ -124,8 +124,9 @@ export function GlobalFooterPromo() {
 
 export function SidebarPromos() {
   const slots = getPromosByPlacement("sidebar");
+  if (slots.length === 0) return null;
   return (
-    <div className="flex flex-col mx-2 mt-2 gap-2.5">
+    <div className="flex flex-col gap-2">
       {slots.map((slot) => (
         <PromoSlotRenderer key={slot.id} slot={slot} />
       ))}

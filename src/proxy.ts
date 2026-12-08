@@ -80,11 +80,14 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(new URL('/login', request.url))
     }
 
-    if (user && isAuthRoute) {
+    // Recovery sessions must reach /reset-password; callback must stay open.
+    const isPasswordResetFlow =
+        pathname.startsWith('/reset-password') || pathname.startsWith('/auth/callback')
+    if (user && isAuthRoute && !isPasswordResetFlow) {
         return NextResponse.redirect(new URL('/dashboard', request.url))
     }
 
-    if (user && !isPublic) {
+    if (user && !isPublic && !isPasswordResetFlow) {
         const gate = await resolveOnboardingGate(
             supabase,
             user.id,

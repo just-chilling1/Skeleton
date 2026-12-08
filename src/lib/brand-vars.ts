@@ -55,8 +55,20 @@ export function getBrandCssVars(): Record<string, string> {
 }
 
 export function getAppUrl(): string {
-  if (typeof window !== "undefined") {
-    return process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+  if (process.env.NEXT_PUBLIC_APP_URL) {
+    return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   }
-  return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:3000";
+}
+
+/** Canonical auth callback URL for password reset / email links. */
+export function getAuthCallbackUrl(nextPath: string): string {
+  const next = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
+  return `${getAppUrl()}/auth/callback?next=${encodeURIComponent(next)}`;
 }

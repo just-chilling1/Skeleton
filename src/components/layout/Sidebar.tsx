@@ -3,12 +3,21 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LogOut, ChevronRight, Lock, X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  ChevronRight,
+  Gift,
+  Lock,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { clsx } from "clsx";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { brand } from "@/config/brand.config";
-import { homeNav } from "@/config/navigation.config";
+import { homeNav, premiumSectionLabel, supportNav, trainingNav } from "@/config/navigation.config";
 import {
   getVisibleWorkflowSteps,
   getVisibleB2bNav,
@@ -16,19 +25,16 @@ import {
   getVisibleImageToolsNav,
   getVisibleGrowthToolsNav,
   getVisibleCommentPackNav,
-  getVisiblePremiumNav,
-  getCoreResourceNav,
   getVisibleResourceNav,
   isNavItemLocked,
 } from "@/lib/features";
 import { getNavIcon } from "@/lib/nav-icons";
 import { SidebarPromos } from "./PromoOrchestrator";
-import { isFeatureEnabled } from "@/config/features.config";
-import { LiveActivityTicker } from "@/features/dopamine/components/LiveActivityTicker";
 import { useWorkflowNav } from "@/context/WorkflowNavContext";
 import { BrandLogo } from "./BrandLogo";
-import { ExclusiveOffersNavSection } from "./ExclusiveOffersNavSection";
 import { applySidebarLayout, persistSidebarCollapsed, readSidebarCollapsed } from "@/lib/sidebar-layout";
+import { getPromosByPlacement } from "@/config/promos.config";
+import { isFeatureEnabled } from "@/config/features.config";
 
 interface SidebarProps {
   mobileOpen?: boolean;
@@ -46,30 +52,38 @@ function SectionLabel({
 }) {
   if (compact) return null;
   return (
-    <span
-      className={clsx(
-        "block text-[10px] font-black tracking-[0.25em] sm:tracking-[0.3em] text-text-muted uppercase px-3 sm:px-5 mb-2",
-        className
-      )}
-    >
-      {children}
-    </span>
+    <div className={clsx("mb-2 flex items-center gap-2 px-1", className)}>
+      <span className="shrink-0 text-[10px] font-black uppercase tracking-[0.25em] text-text-muted">
+        {children}
+      </span>
+      <span className="h-px flex-1 bg-border-dim" aria-hidden />
+    </div>
   );
+}
+
+function initialsFrom(name: string, email: string): string {
+  const source = name.trim() || email.trim();
+  if (!source) return "?";
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
+  return source.slice(0, 2).toUpperCase();
 }
 
 export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [displayName, setDisplayName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
   const workflowSteps = getVisibleWorkflowSteps();
   const b2bNav = getVisibleB2bNav();
   const articleToolsNav = getVisibleArticleToolsNav();
   const imageToolsNav = getVisibleImageToolsNav();
   const growthToolsNav = getVisibleGrowthToolsNav();
   const commentPackNav = getVisibleCommentPackNav();
-  const premiumNav = getVisiblePremiumNav();
-  const coreResourceNav = getCoreResourceNav();
   const resourceNav = getVisibleResourceNav();
   const workflow = useWorkflowNav();
+  const sidebarOffers = getPromosByPlacement("sidebar");
+  const trainingItems = isFeatureEnabled("training") ? [trainingNav] : [];
 
   const compactNav = collapsed && !mobileOpen;
 
@@ -77,6 +91,23 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
     const stored = readSidebarCollapsed();
     setCollapsed(stored);
     applySidebarLayout(stored);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (cancelled || !data.user) return;
+        const metaName = data.user.user_metadata?.full_name as string | undefined;
+        const name = metaName?.trim() || data.user.email?.split("@")[0] || "";
+        setDisplayName(name);
+        setUserEmail(data.user.email ?? "");
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const toggleCollapse = () => {
@@ -174,6 +205,11 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
     );
   };
 
+  const supportItem = supportNav[0]!;
+  const SupportIcon = getNavIcon(supportItem.icon);
+  const firstName = displayName.split(" ")[0] || userEmail.split("@")[0] || "Member";
+  const initials = initialsFrom(displayName, userEmail);
+
   return (
     <aside
       className={clsx(
@@ -237,8 +273,8 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
           </div>
         </div>
 
-        <nav className="flex flex-col gap-2 w-full flex-1 overflow-y-auto no-scrollbar px-4 sm:px-6 py-4 sm:py-6 pb-6">
-          <div className="flex flex-col gap-2 mb-4 sm:mb-6">
+        <nav className="flex flex-col gap-2 w-full flex-1 overflow-y-auto no-scrollbar px-3 sm:px-4 py-4 sm:py-5 pb-4">
+          <div className="flex flex-col gap-1 mb-3">
             <SectionLabel compact={compactNav}>Navigation</SectionLabel>
             {renderNavLink(homeNav)}
             {workflowSteps.length > 0 && (
@@ -254,31 +290,105 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
             {renderSection("Comment Tools", commentPackNav)}
             {renderSection("Outreach", b2bNav)}
             {renderSection("Article Tools", articleToolsNav)}
-            {renderSection("Resources", coreResourceNav)}
+            {renderSection("Training", trainingItems)}
             {renderSection("More Training", resourceNav)}
-            {renderSection("Premium Features", premiumNav)}
           </div>
 
-          {!compactNav ? <SidebarPromos /> : null}
+          {!compactNav ? (
+            <div className="mt-2 flex flex-col gap-3">
+              <section
+                aria-labelledby="premium-features-heading"
+                className="rounded-[14px] border border-accent/30 bg-page/60 p-3 shadow-[0_0_24px_rgba(234,179,8,0.08)]"
+              >
+                <div className="flex items-center gap-2 px-1">
+                  <Sparkles className="shrink-0 text-accent" size={15} aria-hidden />
+                  <span
+                    id="premium-features-heading"
+                    className="flex-1 text-[11px] font-bold uppercase tracking-[0.14em] text-text-primary"
+                  >
+                    {premiumSectionLabel}
+                  </span>
+                </div>
+                {/* ponytail: empty shell until premium items are wired in */}
+              </section>
 
-          <ExclusiveOffersNavSection onNavigate={handleNavClick} collapsed={compactNav} />
+              {sidebarOffers.length > 0 ? (
+                <section
+                  aria-labelledby="exclusive-offers-heading"
+                  className="rounded-[14px] border border-[color:var(--promo-accent)]/35 bg-page/60 p-3 shadow-[0_0_24px_rgba(12,189,160,0.12)]"
+                >
+                  <div className="mb-3 flex items-center gap-2 px-1">
+                    <Gift className="shrink-0 text-[color:var(--promo-accent)]" size={15} aria-hidden />
+                    <span
+                      id="exclusive-offers-heading"
+                      className="flex-1 text-[11px] font-bold uppercase tracking-[0.14em] text-text-primary"
+                    >
+                      Exclusive Offers
+                    </span>
+                    <span className="rounded-full bg-[color:var(--promo-accent)]/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[color:var(--promo-accent)]">
+                      Partner
+                    </span>
+                  </div>
+                  <SidebarPromos />
+                </section>
+              ) : null}
+            </div>
+          ) : null}
 
-          <div className="flex flex-col gap-3 mt-auto pt-4 sm:pt-6">
-            {!compactNav && isFeatureEnabled("dopamine") ? <LiveActivityTicker /> : null}
-            <button
-              type="button"
-              onClick={handleLogout}
-              title={compactNav ? "Logout" : undefined}
+          <div className="mt-auto flex flex-col gap-3 pt-4">
+            <Link
+              href={supportItem.path}
+              onClick={handleNavClick}
+              title={compactNav ? supportItem.label : undefined}
               className={clsx(
-                "command-nav-link group py-3 sm:py-4 text-red-500/60 hover:text-red-500 hover:bg-red-500/5 transition-all duration-300",
+                "command-nav-link group py-3",
+                pathname === supportItem.path && "active",
                 compactNav && "justify-center px-2"
               )}
             >
-              <div className={clsx("flex items-center gap-3 sm:gap-4", compactNav && "justify-center")}>
-                <LogOut size={18} className="shrink-0" />
-                {!compactNav && <span className="brand-font tracking-wide text-sm font-medium">Logout</span>}
+              <div className={clsx("flex items-center gap-3", compactNav && "justify-center")}>
+                <SupportIcon
+                  size={18}
+                  className={clsx(
+                    "shrink-0",
+                    pathname === supportItem.path ? "text-accent" : "text-text-muted group-hover:text-text-primary"
+                  )}
+                />
+                {!compactNav && (
+                  <span className="brand-font text-sm font-medium tracking-wide">{supportItem.label}</span>
+                )}
               </div>
-            </button>
+            </Link>
+
+            {compactNav ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Logout"
+                className="flex h-10 w-10 items-center justify-center self-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary"
+              >
+                <LogOut size={16} />
+              </button>
+            ) : (
+              <div className="flex items-center gap-3 rounded-xl border border-border-dim bg-page/70 p-2.5">
+                <div className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-text-on-accent">
+                  {initials}
+                  <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-page bg-green-400" aria-hidden />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-text-primary">{firstName}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent">Active Member</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  aria-label="Logout"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary"
+                >
+                  <LogOut size={15} />
+                </button>
+              </div>
+            )}
           </div>
         </nav>
       </div>

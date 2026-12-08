@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 import type { PromoSlot } from "@/config/promos.config";
 import { getNavIcon } from "@/lib/nav-icons";
 import { brand } from "@/config/brand.config";
@@ -123,19 +123,24 @@ export function PromoSlotRenderer({ slot, onClose }: PromoSlotRendererProps) {
         href={content.ctaUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-page border border-accent/25 hover:border-accent/50 transition-all duration-300 group"
+        className="group relative flex items-start gap-3 rounded-xl border border-[color:var(--promo-accent)]/20 bg-sidebar p-3 transition-all duration-300 hover:border-[color:var(--promo-accent)]/45"
       >
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="brand-font text-[13px] font-semibold text-accent leading-tight">
+        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--promo-accent)]/15 text-[color:var(--promo-accent)]">
+          <Play size={14} fill="currentColor" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1 pr-5">
+          <span className="block text-[13px] font-semibold leading-snug text-text-primary">
             {content.headline}
           </span>
-          <span className="text-[10px] text-text-muted font-medium">
+          <span className="mt-1 block text-[11px] font-semibold text-[color:var(--promo-accent)]">
             {content.sidebarSubtitle ?? "Claim Now"}
           </span>
         </div>
-        <div className="w-8 h-8 rounded-lg border border-accent/30 flex items-center justify-center shrink-0 group-hover:bg-accent/10 transition-colors">
-          <ExternalLink size={14} className="text-accent" />
-        </div>
+        <ExternalLink
+          size={13}
+          className="absolute right-2.5 top-2.5 text-[color:var(--promo-accent)]/70 group-hover:text-[color:var(--promo-accent)]"
+          aria-hidden
+        />
       </a>
     );
   }
