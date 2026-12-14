@@ -48,43 +48,43 @@ export interface BrandConfig {
 
 export const brand: BrandConfig = {
   /** Software display name — set via NEXT_PUBLIC_PRODUCT_NAME in .env */
-  productName: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "Product Skeleton",
-  storagePrefix: "product_skeleton",
-  tagline: "Modular App Platform",
-  authTagline: "Secure member access",
+  productName: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "App 2",
+  storagePrefix: "app_2",
+  tagline: "Gentle tools, precise results",
+  authTagline: "Welcome back",
   signupTagline: "Create your account",
   logo: {
     type: "icon" as const,
     icon: "Target",
     src: "",
-    alt: "Product logo",
+    alt: "App 2 logo",
   },
   colors: {
-    primary: "#EAB308",
-    secondary: "#6366F1",
-    promoAccent: "#0cbda0",
-    promoCta: "#FFBA00",
-    page: "#0A0A0B",
-    sidebar: "#0F0F11",
-    panel: "#161618",
-    authPage: "#0A0A0B",
-    text: "#F8FAFC",
-    textSecondary: "#94A3B8",
-    textMuted: "#78889E",
-    textOnAccent: "#000000",
-    border: "#242427",
-    glass: "rgba(22, 22, 24, 0.8)",
-    vault: "#161618",
+    primary: "#E11D3A",
+    secondary: "#8F0417",
+    promoAccent: "#FF4757",
+    promoCta: "#E11D3A",
+    page: "#FFF8F9",
+    sidebar: "#FFFFFF",
+    panel: "#FFFFFF",
+    authPage: "#FFF1F3",
+    text: "#2A0A10",
+    textSecondary: "#6B3A43",
+    textMuted: "#7A4A53",
+    textOnAccent: "#FFFFFF",
+    border: "#F3D5DA",
+    glass: "rgba(255, 255, 255, 0.8)",
+    vault: "#FFFFFF",
   },
   fonts: {
-    brand: "Outfit",
-    ui: "Inter",
+    brand: "Josefin Sans",
+    ui: "Figtree",
   },
   get metadata() {
-    const name = process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "Product Skeleton";
+    const name = process.env.NEXT_PUBLIC_PRODUCT_NAME ?? "App 2";
     return {
-      title: `${name} | Modular App Platform`,
-      description: "A modular skeleton for shipping branded SaaS products.",
+      title: `${name} | Gentle tools, precise results`,
+      description: "A modern, gentle, precise workspace.",
     };
   },
 } as const;

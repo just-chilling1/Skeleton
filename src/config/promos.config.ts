@@ -115,18 +115,6 @@ export const promoSlots: PromoSlot[] = [
     },
   },
   {
-    id: "onboarding-claim",
-    enabled: false,
-    template: "modal",
-    placement: "modal",
-    content: {
-      badge: "OPTIONAL OFFER",
-      headline: "Partner Opportunity",
-      ctaLabel: "Learn More",
-      ctaUrl: "https://example.com/partner",
-    },
-  },
-  {
     id: "modal-training",
     enabled: false,
     template: "modal",

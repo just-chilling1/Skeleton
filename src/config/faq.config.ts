@@ -9,7 +9,7 @@ export const faqConfig = {
       items: [
         {
           q: "How do I get started?",
-          a: "Complete onboarding, review Training, and open the enabled tools from the navigation.",
+          a: "Review Training and open the enabled tools from the navigation.",
         },
         {
           q: "Where can I find the product workflow?",

@@ -14,7 +14,7 @@
   --color-accent-muted: var(--brand-secondary);
   --color-brand-tint: var(--brand-tint);
 
-  --shadow-brand: 0 0 20px color-mix(in srgb, var(--brand-primary) 15%, transparent);
+  --shadow-brand: 0 1px 2px rgba(42, 10, 16, 0.04), 0 6px 16px -4px rgba(42, 10, 16, 0.08);
 
   --color-success: #10B981;
   --color-error: #EF4444;
@@ -26,35 +26,35 @@
 }
 
 :root {
-  /* Colors - Modern Professional Deep Dark */
-  --bg-page: #0A0A0B;
-  --bg-sidebar: #0F0F11;
-  --bg-panel: #161618;
-  --bg-border: #242427;
-  --bg-glass: rgba(22, 22, 24, 0.8);
+  /* Colors - warm light ladder */
+  --bg-page: #FFF8F9;
+  --bg-sidebar: #FFFFFF;
+  --bg-panel: #FFFFFF;
+  --bg-border: #F3D5DA;
+  --bg-glass: rgba(255, 255, 255, 0.8);
 
-  /* Brand Colors - Sophisticated Gold & Indigo */
-  --brand-primary: #EAB308;
-  --brand-secondary: #6366F1;
-  --brand-tint: rgba(234, 179, 8, 0.1);
+  /* Brand Colors - crimson */
+  --brand-primary: #E11D3A;
+  --brand-secondary: #8F0417;
+  --brand-tint: #FFE8EB;
 
-  --promo-accent: #0cbda0;
-  --promo-cta: #FFBA00;
+  --promo-accent: #FF4757;
+  --promo-cta: #E11D3A;
 
   /* Fonts */
-  --font-brand: 'Outfit', sans-serif;
-  --font-ui: 'Inter', sans-serif;
+  --font-brand: 'Josefin Sans', sans-serif;
+  --font-ui: 'Figtree', sans-serif;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgba(42, 10, 16, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(42, 10, 16, 0.08);
 
   /* Semantic text — overridden by brand.config on <html> */
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #78889E;
-  --text-on-accent: #000000;
+  --text-primary: #2A0A10;
+  --text-secondary: #6B3A43;
+  --text-muted: #7A4A53;
+  --text-on-accent: #FFFFFF;
 
-  --sidebar-w: 18rem;
+  --sidebar-w: 280px;
   --sidebar-gap: 0px;
 }
 
@@ -68,9 +68,7 @@ html[data-sidebar="collapsed"] {
     color: var(--text-primary);
     font-family: var(--font-ui);
     @apply antialiased min-h-screen;
-    background-image:
-      radial-gradient(at 0% 0%, color-mix(in srgb, var(--brand-secondary) 3%, transparent) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, color-mix(in srgb, var(--brand-primary) 3%, transparent) 0px, transparent 50%);
+    background-image: radial-gradient(at 0% 0%, color-mix(in srgb, var(--brand-tint) 60%, transparent) 0px, transparent 50%);
   }
 
   h1,
@@ -91,12 +89,11 @@ html[data-sidebar="collapsed"] {
   }
 
   .glass-card {
-    @apply bg-white/3 border border-white/5 rounded-2xl backdrop-blur-md transition-all duration-300;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    @apply bg-glass border border-border-dim rounded-2xl backdrop-blur-md transition-all duration-300 shadow-brand;
   }
 
   .glass-card:hover {
-    @apply border-accent/20 bg-white/5;
+    @apply border-accent/20;
   }
 
   .card-interactive {
@@ -105,20 +102,20 @@ html[data-sidebar="collapsed"] {
 
   /* Refined Buttons */
   .btn-primary {
-    @apply bg-accent text-text-on-accent px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
+    @apply bg-accent text-text-on-accent px-6 py-3 rounded-[12px] font-semibold flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply bg-surface border border-border-dim text-text-primary px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all hover:bg-border-dim active:scale-[0.98];
+    @apply bg-surface border border-border-dim text-text-primary px-6 py-3 rounded-[12px] font-semibold flex items-center justify-center gap-2 transition-all hover:bg-border-dim active:scale-[0.98];
   }
 
   .btn-ghost {
-    @apply text-text-secondary hover:text-text-primary hover:bg-surface/50 px-4 py-2 rounded-lg transition-all flex items-center gap-2;
+    @apply text-text-secondary hover:text-text-primary hover:bg-brand-tint px-4 py-2 rounded-[12px] transition-all flex items-center gap-2;
   }
 
   /* Navigation */
   .nav-link {
-    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all text-text-secondary hover:text-text-primary hover:bg-surface/50 relative;
+    @apply flex items-center gap-3 px-4 py-3 rounded-[12px] text-sm font-medium transition-all text-text-secondary hover:text-text-primary hover:bg-brand-tint relative;
   }
 
   .nav-link-active {
@@ -127,7 +124,7 @@ html[data-sidebar="collapsed"] {
 
   .command-nav-link {
     @apply flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 rounded-xl text-sm transition-all duration-300 relative overflow-hidden;
-    @apply text-text-secondary hover:text-text-primary hover:bg-white/3;
+    @apply text-text-secondary hover:text-text-primary hover:bg-brand-tint;
   }
 
   .command-nav-link.active {
@@ -136,12 +133,12 @@ html[data-sidebar="collapsed"] {
 
   /* Inputs */
   .input-base {
-    @apply bg-page border border-border-dim rounded-lg px-4 py-3 text-sm text-text-primary outline-none transition-all placeholder:text-text-muted focus:border-accent/50 focus:ring-1 focus:ring-accent/20;
+    @apply bg-page border border-border-dim rounded-[12px] px-4 py-3 text-sm text-text-primary outline-none transition-all placeholder:text-text-muted focus:border-accent/50 focus:ring-1 focus:ring-accent/20;
   }
 
   /* Typography Utilities */
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-linear-to-r from-white to-gray-400;
+    @apply bg-clip-text text-transparent bg-linear-to-r from-accent to-accent-muted;
   }
 
   .subtitle {

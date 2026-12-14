@@ -1,6 +1,5 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { resolveOnboardingGate } from '@/lib/onboarding-gate'
 import { isDevAuthBypassEnabled } from '@/lib/dev-bypass'
 import { isPublicRoutePath } from '@/lib/public-routes'
 
@@ -63,7 +62,6 @@ export async function proxy(request: NextRequest) {
 
     const isAuthRoute = pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname.startsWith('/forgot-password') || pathname.startsWith('/reset-password') || pathname.startsWith('/auth/callback')
     const isPublic = isPublicRoutePath(pathname)
-    const isOnboardingRoute = pathname === '/onboarding' || pathname.startsWith('/onboarding/')
 
     if (isDevAuthBypassEnabled()) {
         if (isAuthRoute && !pathname.startsWith('/auth/callback')) {
@@ -85,22 +83,6 @@ export async function proxy(request: NextRequest) {
         pathname.startsWith('/reset-password') || pathname.startsWith('/auth/callback')
     if (user && isAuthRoute && !isPasswordResetFlow) {
         return NextResponse.redirect(new URL('/dashboard', request.url))
-    }
-
-    if (user && !isPublic && !isPasswordResetFlow) {
-        const gate = await resolveOnboardingGate(
-            supabase,
-            user.id,
-            (user.user_metadata ?? null) as Record<string, unknown> | null
-        )
-
-        if (gate.isComplete && isOnboardingRoute) {
-            return NextResponse.redirect(new URL('/dashboard', request.url))
-        }
-
-        if (!gate.isComplete && !isOnboardingRoute) {
-            return NextResponse.redirect(new URL('/onboarding', request.url))
-        }
     }
 
     return response

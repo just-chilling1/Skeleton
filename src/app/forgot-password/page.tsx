@@ -68,11 +68,11 @@ export default function ForgotPasswordPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <label className="text-[10px] font-black uppercase tracking-widest text-[#475569] ml-1">
+            <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">
               Email Address
             </label>
             <div className="relative group">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] group-focus-within:text-accent transition-colors" size={18} />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent transition-colors" size={18} />
               <input
                 type="email"
                 required
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      <div className="flex flex-col items-center gap-4 border-t border-[#141414] pt-6">
+      <div className="flex flex-col items-center gap-4 border-t border-border-dim pt-6">
         <Link href="/login" className="flex items-center gap-2 text-xs text-text-muted hover:text-accent transition-colors">
           <ArrowLeft size={14} />
           Back to Login

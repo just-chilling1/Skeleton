@@ -171,10 +171,10 @@ export function SpecialistWelcomePopup({
           exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
         >
           <div className="flex items-center justify-between border-b border-border-dim/50 px-5 py-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-black">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-text-on-accent">
               <ShieldCheck size={19} />
             </div>
-            <button type="button" onClick={dismiss} aria-label="Close" className="rounded-full p-2 text-text-muted hover:bg-white/5 hover:text-text-primary">
+            <button type="button" onClick={dismiss} aria-label="Close" className="rounded-full p-2 text-text-muted hover:bg-brand-tint hover:text-text-primary">
               <X size={18} />
             </button>
           </div>

@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { Mail, Lock, UserPlus, ShieldAlert, User, Eye, EyeOff } from "lucide-react";
-import { ONBOARDING_META_KEY } from "@/config/onboarding-content";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { brand } from "@/config/brand.config";
 import { webhooks } from "@/config/webhooks.config";
@@ -28,10 +27,9 @@ export default function SignupPage() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/onboarding`,
+          emailRedirectTo: `${window.location.origin}/dashboard`,
           data: {
             full_name: name,
-            [ONBOARDING_META_KEY]: false,
           },
         },
       });
@@ -50,7 +48,7 @@ export default function SignupPage() {
         }
 
         if (data.session) {
-          window.location.href = "/onboarding";
+          window.location.href = "/dashboard";
         } else {
           window.location.href = "/login";
         }
@@ -76,9 +74,9 @@ export default function SignupPage() {
         )}
 
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#475569] ml-1">Full Name</label>
+          <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Full Name</label>
           <div className="relative group">
-            <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] group-focus-within:text-accent transition-colors" />
+            <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent transition-colors" />
             <input
               type="text"
               required
@@ -91,9 +89,9 @@ export default function SignupPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#475569] ml-1">Email</label>
+          <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Email</label>
           <div className="relative group">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] group-focus-within:text-accent transition-colors" size={18} />
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent transition-colors" size={18} />
             <input
               type="email"
               required
@@ -106,9 +104,9 @@ export default function SignupPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#475569] ml-1">Password</label>
+          <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Password</label>
           <div className="relative group">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] group-focus-within:text-accent transition-colors" size={18} />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent transition-colors" size={18} />
             <input
               type={showPassword ? "text" : "password"}
               required
@@ -120,7 +118,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#475569] hover:text-accent transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted hover:text-accent transition-colors"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -139,9 +137,9 @@ export default function SignupPage() {
         </button>
       </form>
 
-      <div className="flex flex-col items-center gap-4 border-t border-[#141414] pt-8">
-        <p className="text-[#475569] text-xs">Already have an account?</p>
-        <Link href="/login" className="brand-font text-accent text-xs font-bold tracking-wide hover:text-white transition-colors">
+      <div className="flex flex-col items-center gap-4 border-t border-border-dim pt-8">
+        <p className="text-text-muted text-xs">Already have an account?</p>
+        <Link href="/login" className="brand-font text-accent text-xs font-bold tracking-wide hover:text-text-primary transition-colors">
           Log In
         </Link>
       </div>

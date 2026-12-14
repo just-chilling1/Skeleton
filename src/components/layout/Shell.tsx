@@ -25,8 +25,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
     pathname === "/signup" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
-    pathname === "/onboarding" ||
-    pathname.startsWith("/onboarding/") ||
     pathname.startsWith("/auth/");
 
   useEffect(() => {
@@ -66,7 +64,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             type="button"
             aria-label="Open menu"
             onClick={() => setSidebarOpen(true)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-primary hover:bg-white/5"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-border-dim text-text-primary hover:bg-brand-tint"
           >
             <Menu size={20} />
           </button>

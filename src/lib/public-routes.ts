@@ -8,7 +8,6 @@ const RESERVED_APP_ROOTS = new Set([
   "signup",
   "forgot-password",
   "reset-password",
-  "onboarding",
   "auth",
   "training",
   "support",

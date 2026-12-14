@@ -214,7 +214,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
     <aside
       className={clsx(
         "fixed inset-y-0 left-0 z-50 flex flex-col h-[100dvh] overflow-hidden border-r border-border-dim shrink-0",
-        "w-[min(18rem,88vw)] lg:w-[var(--sidebar-w)]",
+        "w-[min(280px,88vw)] lg:w-[var(--sidebar-w)]",
         "transition-[transform,width] duration-300 ease-out",
         mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}
@@ -256,7 +256,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
               onClick={toggleCollapse}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className={clsx(
-                "hidden lg:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary",
+                "hidden lg:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-brand-tint hover:text-text-primary",
                 !compactNav && "ml-auto"
               )}
             >
@@ -365,7 +365,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
                 type="button"
                 onClick={handleLogout}
                 title="Logout"
-                className="flex h-10 w-10 items-center justify-center self-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary"
+                className="flex h-10 w-10 items-center justify-center self-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-brand-tint hover:text-text-primary"
               >
                 <LogOut size={16} />
               </button>
@@ -383,7 +383,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
                   type="button"
                   onClick={handleLogout}
                   aria-label="Logout"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-brand-tint hover:text-text-primary"
                 >
                   <LogOut size={15} />
                 </button>

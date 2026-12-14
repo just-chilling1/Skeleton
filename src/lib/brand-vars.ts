@@ -1,12 +1,12 @@
 import { brand } from "@/config/brand.config";
 
 const SKELETON_COLOR_DEFAULTS = {
-  text: "#F8FAFC",
-  textSecondary: "#94A3B8",
-  textMuted: "#78889E",
-  textOnAccent: "#000000",
-  border: "#242427",
-  glass: "rgba(22, 22, 24, 0.8)",
+  text: "#2A0A10",
+  textSecondary: "#6B3A43",
+  textMuted: "#7A4A53",
+  textOnAccent: "#FFFFFF",
+  border: "#F3D5DA",
+  glass: "rgba(255, 255, 255, 0.8)",
 } as const;
 
 function fontStack(name: string): string {
@@ -42,7 +42,7 @@ export function getBrandCssVars(): Record<string, string> {
     "--bg-glass": colors.glass ?? SKELETON_COLOR_DEFAULTS.glass,
     "--brand-primary": brand.colors.primary,
     "--brand-secondary": brand.colors.secondary,
-    "--brand-tint": `${brand.colors.primary}1a`,
+    "--brand-tint": "#FFE8EB",
     "--promo-accent": brand.colors.promoAccent,
     "--promo-cta": brand.colors.promoCta,
     "--text-primary": colors.text ?? SKELETON_COLOR_DEFAULTS.text,

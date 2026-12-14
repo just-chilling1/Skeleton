@@ -22,7 +22,7 @@ export function Tabs({
             onClick={() => onChange(tab.id)}
             className={cn(
               "rounded-lg px-4 py-2 text-sm",
-              selected ? "bg-brand-tint text-accent" : "text-text-secondary hover:bg-white/5"
+              selected ? "bg-brand-tint text-accent" : "text-text-secondary hover:bg-brand-tint"
             )}
           >
             {tab.label}

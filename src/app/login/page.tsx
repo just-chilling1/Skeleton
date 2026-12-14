@@ -68,11 +68,11 @@ export default function LoginPage() {
         )}
 
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#475569] ml-1">
+          <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">
             Email
           </label>
           <div className="relative group">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] group-focus-within:text-accent transition-colors" size={18} />
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent transition-colors" size={18} />
             <input
               type="email"
               required
@@ -85,11 +85,11 @@ export default function LoginPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#475569] ml-1">
+          <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">
             Password
           </label>
           <div className="relative group">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] group-focus-within:text-accent transition-colors" size={18} />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent transition-colors" size={18} />
             <input
               type={showPassword ? "text" : "password"}
               required
@@ -101,7 +101,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#475569] hover:text-accent transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted hover:text-accent transition-colors"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -126,9 +126,9 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="flex flex-col items-center gap-4 border-t border-[#141414] pt-8">
-        <p className="text-[#475569] text-xs">New here?</p>
-        <Link href="/signup" className="brand-font text-accent text-xs font-bold tracking-wide hover:text-white transition-colors">
+      <div className="flex flex-col items-center gap-4 border-t border-border-dim pt-8">
+        <p className="text-text-muted text-xs">New here?</p>
+        <Link href="/signup" className="brand-font text-accent text-xs font-bold tracking-wide hover:text-text-primary transition-colors">
           Sign Up
         </Link>
       </div>
