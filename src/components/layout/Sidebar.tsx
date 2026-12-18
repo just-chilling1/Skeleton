@@ -26,6 +26,7 @@ import {
   getVisibleGrowthToolsNav,
   getVisibleCommentPackNav,
   getVisibleResourceNav,
+  getVisiblePremiumNav,
   isNavItemLocked,
 } from "@/lib/features";
 import { getNavIcon } from "@/lib/nav-icons";
@@ -81,6 +82,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
   const growthToolsNav = getVisibleGrowthToolsNav();
   const commentPackNav = getVisibleCommentPackNav();
   const resourceNav = getVisibleResourceNav();
+  const premiumItems = getVisiblePremiumNav();
   const workflow = useWorkflowNav();
   const sidebarOffers = getPromosByPlacement("sidebar");
   const trainingItems = isFeatureEnabled("training") ? [trainingNav] : [];
@@ -214,7 +216,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
     <aside
       className={clsx(
         "fixed inset-y-0 left-0 z-50 flex flex-col h-[100dvh] overflow-hidden border-r border-border-dim shrink-0",
-        "w-[min(280px,88vw)] lg:w-[var(--sidebar-w)]",
+        "w-[min(18rem,88vw)] lg:w-[var(--sidebar-w)]",
         "transition-[transform,width] duration-300 ease-out",
         mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}
@@ -256,7 +258,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
               onClick={toggleCollapse}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className={clsx(
-                "hidden lg:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-brand-tint hover:text-text-primary",
+                "hidden lg:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary",
                 !compactNav && "ml-auto"
               )}
             >
@@ -273,8 +275,8 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
           </div>
         </div>
 
-        <nav className="flex flex-col gap-2 w-full flex-1 overflow-y-auto no-scrollbar px-3 sm:px-4 py-4 sm:py-5 pb-4">
-          <div className="flex flex-col gap-1 mb-3">
+        <nav className="flex min-h-0 w-full flex-1 flex-col gap-2 overflow-y-auto no-scrollbar px-3 py-4 sm:px-4 sm:py-5">
+          <div className="mb-3 flex flex-col gap-1">
             <SectionLabel compact={compactNav}>Navigation</SectionLabel>
             {renderNavLink(homeNav)}
             {workflowSteps.length > 0 && (
@@ -294,23 +296,27 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
             {renderSection("More Training", resourceNav)}
           </div>
 
-          {!compactNav ? (
+          {!compactNav && (premiumItems.length > 0 || sidebarOffers.length > 0) ? (
             <div className="mt-2 flex flex-col gap-3">
-              <section
-                aria-labelledby="premium-features-heading"
-                className="rounded-[14px] border border-accent/30 bg-page/60 p-3 shadow-[0_0_24px_rgba(234,179,8,0.08)]"
-              >
-                <div className="flex items-center gap-2 px-1">
-                  <Sparkles className="shrink-0 text-accent" size={15} aria-hidden />
-                  <span
-                    id="premium-features-heading"
-                    className="flex-1 text-[11px] font-bold uppercase tracking-[0.14em] text-text-primary"
-                  >
-                    {premiumSectionLabel}
-                  </span>
-                </div>
-                {/* ponytail: empty shell until premium items are wired in */}
-              </section>
+              {premiumItems.length > 0 ? (
+                <section
+                  aria-labelledby="premium-features-heading"
+                  className="rounded-[14px] border border-accent/30 bg-page/60 p-3 shadow-[0_0_24px_rgba(234,179,8,0.08)]"
+                >
+                  <div className="flex items-center gap-2 px-1">
+                    <Sparkles className="shrink-0 text-accent" size={15} aria-hidden />
+                    <span
+                      id="premium-features-heading"
+                      className="flex-1 text-[11px] font-bold uppercase tracking-[0.14em] text-text-primary"
+                    >
+                      {premiumSectionLabel}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-col">
+                    {premiumItems.map((item) => renderNavLink(item))}
+                  </div>
+                </section>
+              ) : null}
 
               {sidebarOffers.length > 0 ? (
                 <section
@@ -334,8 +340,10 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
               ) : null}
             </div>
           ) : null}
+        </nav>
 
-          <div className="mt-auto flex flex-col gap-3 pt-4">
+        <div className="shrink-0 border-t border-border-dim px-3 py-3 sm:px-4 sm:py-4">
+          <div className="flex flex-col gap-3">
             <Link
               href={supportItem.path}
               onClick={handleNavClick}
@@ -365,7 +373,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
                 type="button"
                 onClick={handleLogout}
                 title="Logout"
-                className="flex h-10 w-10 items-center justify-center self-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-brand-tint hover:text-text-primary"
+                className="flex h-10 w-10 items-center justify-center self-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary"
               >
                 <LogOut size={16} />
               </button>
@@ -383,14 +391,14 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
                   type="button"
                   onClick={handleLogout}
                   aria-label="Logout"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-brand-tint hover:text-text-primary"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-dim text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary"
                 >
                   <LogOut size={15} />
                 </button>
               </div>
             )}
           </div>
-        </nav>
+        </div>
       </div>
     </aside>
   );

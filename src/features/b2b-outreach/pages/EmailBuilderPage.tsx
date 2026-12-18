@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { B2BCard, B2BPage, ErrorMessage } from "../components/B2BPrimitives";
 import { DAILY_EMAIL_LIMIT, EMAIL_TONES } from "../lib/constants";
 import type { EmailTone, Lead, Offer } from "../lib/types";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 function EmailBuilderContent() {
   const searchParams = useSearchParams();
@@ -124,6 +125,9 @@ function EmailBuilderContent() {
         </div>
         {selectedLead ? <p className="mt-4 rounded-lg border border-border-dim bg-page/50 p-3 text-sm text-text-secondary"><strong className="text-text-primary">{selectedLead.business_name}</strong> · {selectedLead.industry} · {selectedLead.location}</p> : null}
         <button type="button" onClick={() => void generate()} disabled={busy || remaining <= 0} className="btn-primary mt-5"><Sparkles size={16} /> {busy ? "Working…" : "Generate email"} </button>
+        <div className="mt-4">
+          <GenerationProgress active={busy} label="Generating your outreach email..." />
+        </div>
       </B2BCard>
       {subject || body ? <B2BCard title="Review and edit" description={saved ? "Saved to your email archive." : "Edit anything before copying or saving."}>
         <div className="space-y-4">

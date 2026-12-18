@@ -10,6 +10,7 @@ import { isValidAffiliateUrl } from "../lib/affiliate-url";
 import { buildTopics } from "../lib/seo";
 import { THEME_PRESETS } from "../themes";
 import type { ArmedLink, BlogPost, BlogSite } from "../types";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 function Card({ children }: { children: React.ReactNode }) {
   return <section className="card-base flex flex-col gap-4">{children}</section>;
@@ -42,6 +43,7 @@ export function TerritoryPage() {
     <Card>
       <label className="text-sm font-semibold text-text-primary" htmlFor="hobby">Topic or interest</label>
       <div className="flex flex-col gap-3 sm:flex-row"><input id="hobby" className="input-base flex-1" value={hobby} onChange={(event) => setHobby(event.target.value)} placeholder="e.g. home gardening" /><button type="button" className="btn-secondary" onClick={() => void suggest()} disabled={loading}>{loading ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />} Suggest ideas</button></div>
+      <GenerationProgress active={loading} label="Suggesting territory ideas..." />
       {suggestions.length > 0 && <div className="grid gap-2 sm:grid-cols-2">{suggestions.map((item) => <button type="button" key={item} onClick={() => setTerritory(item)} className={`rounded-lg border p-3 text-left text-sm ${territory === item ? "border-accent bg-accent/10 text-text-primary" : "border-border-dim text-text-secondary"}`}>{item}</button>)}</div>}
       <input className="input-base" value={territory} onChange={(event) => setTerritory(event.target.value)} placeholder="Specific territory (optional)" />
       <button type="button" className="btn-primary inline-flex items-center justify-center gap-2" disabled={!(territory || hobby).trim()} onClick={() => router.push("/arm-links")}>Continue to links <ArrowRight size={18} /></button>
@@ -126,7 +128,7 @@ export function DeployPage() {
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Deploy failed"); } finally { setRunning(false); }
   };
   useEffect(() => { if (siteId && !site) void fetch(`/api/blog/site?siteId=${encodeURIComponent(siteId)}`, { cache: "no-store" }).then((response) => response.json()).then((data) => { if (data.site) setSite(data.site); if (Array.isArray(data.posts)) setPosts(data.posts); }); }, [siteId, site]);
-  return <div className="page-stack w-full max-w-4xl"><Header step="Step 4" title="Generate and deploy" body="Create a hosted site, generate a useful article cluster, then publish everything together." /><Card><div className="flex items-center justify-between gap-4"><div><p className="font-semibold text-text-primary">{site?.title || territory || hobby || "Your site"}</p><p className="text-sm text-text-secondary">{posts.length} article{posts.length === 1 ? "" : "s"} ready {deployed ? "· Live" : ""}</p></div><button type="button" className="btn-primary inline-flex items-center gap-2" onClick={() => void run()} disabled={running || deployed}>{running ? <Loader2 className="animate-spin" size={18} /> : <Rocket size={18} />}{deployed ? "Published" : running ? "Building…" : "Build and publish"}</button></div><div className="rounded-xl bg-black/20 p-4 font-mono text-xs text-text-secondary">{log.length ? log.map((line, index) => <p key={`${line}-${index}`}>&gt; {line}</p>) : <p>&gt; Awaiting deploy command…</p>}</div>{site && <Link className="text-accent underline" href={`/sites/${site.slug}`}>Open public site <ArrowRight className="inline" size={15} /></Link>}{error && <p className="text-sm text-red-400">{error}</p>}</Card></div>;
+  return <div className="page-stack w-full max-w-4xl"><Header step="Step 4" title="Generate and deploy" body="Create a hosted site, generate a useful article cluster, then publish everything together." /><Card><div className="flex items-center justify-between gap-4"><div><p className="font-semibold text-text-primary">{site?.title || territory || hobby || "Your site"}</p><p className="text-sm text-text-secondary">{posts.length} article{posts.length === 1 ? "" : "s"} ready {deployed ? "· Live" : ""}</p></div><button type="button" className="btn-primary inline-flex items-center gap-2" onClick={() => void run()} disabled={running || deployed}>{running ? <Loader2 className="animate-spin" size={18} /> : <Rocket size={18} />}{deployed ? "Published" : running ? "Building…" : "Build and publish"}</button></div><GenerationProgress active={running} label="Building and publishing your site..." /><div className="rounded-xl bg-black/20 p-4 font-mono text-xs text-text-secondary">{log.length ? log.map((line, index) => <p key={`${line}-${index}`}>&gt; {line}</p>) : <p>&gt; Awaiting deploy command…</p>}</div>{site && <Link className="text-accent underline" href={`/sites/${site.slug}`}>Open public site <ArrowRight className="inline" size={15} /></Link>}{error && <p className="text-sm text-red-400">{error}</p>}</Card></div>;
 }
 
 export function AssetLibraryPage() {

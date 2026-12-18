@@ -91,15 +91,20 @@ export const FEATURE_CATALOG: FeatureMeta[] = [
   { id: "premium-social", tier: "premium", description: "Bulk-generate social post variants from one article or campaign.", guide: "premium-social" },
   { id: "premium-infinite", tier: "premium", description: "Batch-generate multiple full articles from one niche.", guide: "premium-infinite" },
   { id: "premium-automation", tier: "premium", description: "Schedule articles and posts on a publishing calendar.", guide: "premium-automation" },
-  { id: "premium-recurring", tier: "premium", description: "Browse recurring-commission affiliate offers with income stats.", guide: "premium-recurring" },
+  { id: "premium-recurring", tier: "premium", description: "Guaranteed High-Ticket Payouts: recurring-commission offer catalog with income stats.", guide: "premium-recurring" },
   { id: "premium-accelerator", tier: "premium", description: "Advanced growth playbooks that turn a working funnel into a repeatable campaign.", guide: "premium-accelerator" },
-  { id: "premium-license-rights", tier: "premium", description: "Licensed content library with usage rights, attribution, and download records.", guide: "premium-license-rights" },
-  { id: "protector", tier: "premium", description: "Account security score and verification trust UI.", guide: "protector" },
+  { id: "premium-license-rights", tier: "premium", description: "Reseller and license rights library with usage rights, attribution, and download records.", guide: "premium-license-rights" },
+  { id: "protector", tier: "premium", description: "Cyber Protection: account security score and verification trust UI.", guide: "protector" },
 ];
 
-/** Keep the base product safe and small; product builds opt into modules explicitly. */
+/** Training plus the default premium set. Every other module stays opt-in. */
 export const enabledFeatures: FeatureId[] = [
   "training",
+  "premium-recurring",
+  "premium-instant",
+  "premium-autopilot",
+  "premium-license-rights",
+  "protector",
 ];
 
 export function isFeatureEnabled(id: FeatureId): boolean {

@@ -11,6 +11,7 @@ import { useSearch, Ad } from "@/features/core-workflow/context/SearchContext";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { SuccessCelebration } from "@/features/core-workflow/components/SuccessCelebration";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 function PlatformBadge({ platform }: { platform: string }) {
     const isReddit = platform === "Reddit";
@@ -182,6 +183,11 @@ export default function RepliesPage() {
                 </div>
             </header>
             {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
+
+            <GenerationProgress
+                active={loadingReplyId !== null}
+                label="Generating reply variants..."
+            />
 
             {/* Ad cards */}
             <div className="flex flex-col gap-4">

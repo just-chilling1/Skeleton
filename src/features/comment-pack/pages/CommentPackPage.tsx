@@ -6,6 +6,7 @@ import { Check, Clipboard, ExternalLink, Link2, Loader2, MessageSquare, Search, 
 import { brand } from "@/config/brand.config";
 import { trackCommentPackEvent } from "@/features/comment-pack/lib/tracking";
 import type { CommentPackVariant, CommentPackVideo } from "@/features/comment-pack/lib/types";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 type ApiResponse = { videos?: CommentPackVideo[]; variants?: CommentPackVariant[]; pack?: { id: string; share_slug: string }; error?: string };
 
@@ -133,6 +134,7 @@ export default function CommentPackPage() {
           <label className="text-sm text-text-secondary md:col-span-2">Pack name <span className="text-text-muted">(optional)</span><input className={inputClass} value={packTitle} onChange={(event) => setPackTitle(event.target.value)} placeholder="My helpful YouTube comments" maxLength={140} /></label>
         </div>
         <button type="button" className="btn-primary w-fit" onClick={() => void generate()} disabled={busy !== ""}><Sparkles size={17} />{busy === "generate" ? "Generating…" : "Generate comment variants"}</button>
+        <GenerationProgress active={busy === "generate" || busy === "search"} label={busy === "search" ? "Searching YouTube..." : "Generating comment variants..."} />
       </section>
 
       {error ? <p className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300" role="alert">{error}</p> : null}

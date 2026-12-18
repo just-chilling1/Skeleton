@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, ExternalLink, Loader2, WandSparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink, WandSparkles } from "lucide-react";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 import { brand } from "@/config/brand.config";
 
 type SyncState = "idle" | "working" | "complete";
@@ -78,17 +79,8 @@ export function SyncWizard() {
 
   if (state === "working") {
     return (
-      <section className="card-base flex min-h-64 flex-col items-center justify-center gap-5 text-center">
-        <Loader2 className="h-10 w-10 animate-spin text-accent" aria-hidden />
-        <div>
-          <h2 className="text-xl text-text-primary">Preparing your bridge</h2>
-          <p className="mt-2 text-sm text-text-secondary">
-            Reading the offer, drafting helpful copy, and saving your page.
-          </p>
-        </div>
-        <div className="h-2 w-full max-w-md overflow-hidden rounded-full bg-border-dim">
-          <div className="h-full w-2/3 animate-pulse rounded-full bg-accent" />
-        </div>
+      <section className="card-base flex min-h-64 flex-col justify-center gap-5">
+        <GenerationProgress active label="Preparing your bridge page..." />
       </section>
     );
   }

@@ -3,12 +3,13 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    TrendingUp, PlayCircle, CheckCircle2, ArrowRight,
-    Users, Clock, ExternalLink, Sparkles, Lightbulb,
-    ChevronDown, ChevronUp, BookOpen, Clipboard, Copy
+    CheckCircle2,
+    Users, Clock, ExternalLink, Lightbulb,
+    Clipboard, Copy
 } from "lucide-react";
 import { clsx } from "clsx";
-import { brand } from "@/config/brand.config";
+import { PremiumWorkflowShell } from "@/components/premium/PremiumWorkflowShell";
+import { PremiumStepsSection } from "@/components/premium/PremiumStepsSection";
 import { storageKeys } from "@/lib/storage-keys";
 
 const NICHES = [
@@ -167,156 +168,104 @@ export default function AutomatedProfitsPage() {
     };
 
     return (
-        <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex flex-col gap-0 max-w-5xl mx-auto w-full py-6"
+        <PremiumWorkflowShell
+            title="Automated Profits"
+            subtitle="100+ practical traffic sources across 9 niches — submit once and keep promoting where it helps."
+            training={{
+                vimeoId: "1171734563",
+                title: "How to Use Automated Profits",
+                description:
+                    "Pick a niche, enter your page URL, follow each source’s steps, and copy the ready-made description with your link.",
+                iframeTitle: "Automated Profits training video",
+            }}
+            tip={
+                <>
+                    Tip: Start with a few sources where you can genuinely help the audience. Read each
+                    community&apos;s rules first, and only share your page when it supports your answer.
+                </>
+            }
         >
-            {/* Hero */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent/10 via-surface to-accent-muted/10 border border-accent/20 p-10 md:p-16 flex flex-col items-center text-center gap-6">
-                <div className="absolute top-0 right-0 w-60 h-60 bg-accent/10 rounded-full blur-[100px] pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-40 h-40 bg-accent-muted/10 rounded-full blur-[80px] pointer-events-none" />
+            <PremiumStepsSection
+                title="How This Works (Super Simple!)"
+                steps={[
+                    {
+                        num: "1",
+                        title: "Pick Your Niche",
+                        desc: "Choose your niche below and get traffic sources tailored to that market.",
+                    },
+                    {
+                        num: "2",
+                        title: "Share Your Page",
+                        desc: "Follow the step-by-step guidance and use the ready-made description with your tracking link.",
+                    },
+                    {
+                        num: "3",
+                        title: "Build Consistent Visibility",
+                        desc: "Return to sources that work, mark them complete, and keep contributing useful answers.",
+                    },
+                ]}
+            />
 
-                <div className="relative z-10 flex flex-col items-center gap-6">
-                    <div className="w-20 h-20 bg-accent/15 border border-accent/30 rounded-3xl flex items-center justify-center">
-                        <TrendingUp size={40} className="text-accent" />
-                    </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-text-primary tracking-tight leading-tight">
-                        Automated Income - Traffic On Autopilot
-                    </h1>
-                    <p className="text-lg md:text-xl font-bold text-accent">
-                        100+ Free Traffic Sources - Submit Once, Get Traffic Forever
-                    </p>
-                    <p className="text-text-secondary text-base max-w-2xl leading-relaxed">
-                        Stop chasing traffic every day. Submit your link to these 100+ sites ONCE and get ongoing traffic automatically. Our members have generated over 2.8 million visitors using these sources.
-                    </p>
-                </div>
-            </section>
+            <div className="glass-card flex flex-col gap-4 p-6 sm:p-8">
+                <h3 className="text-lg font-semibold text-text-primary">Promotion URL</h3>
+                <input
+                    type="url"
+                    placeholder="https://your-page-url.com"
+                    className="input-base w-full"
+                    value={pageUrl}
+                    onChange={(e) => setPageUrl(e.target.value)}
+                />
+                <p className="text-xs text-text-muted">
+                    We&apos;ll insert this URL into every submission description below. Progress is saved locally.
+                </p>
+            </div>
 
-            {/* Video Tutorial */}
-            <section className="mt-10 glass-card p-0 overflow-hidden">
-                <div className="flex flex-col md:flex-row">
-                    <div className="md:w-1/2 relative bg-black/40">
-                        <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
-                            <iframe
-                                src="https://player.vimeo.com/video/1171734563?badge=0&autopause=0&player_id=0&app_id=58479"
-                                className="absolute inset-0 w-full h-full"
-                                frameBorder="0"
-                                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
-                                allowFullScreen
-                                title="Automated Profits Tutorial"
-                            />
-                        </div>
-                    </div>
-                    <div className="md:w-1/2 p-8 md:p-10 flex flex-col justify-center gap-4">
-                        <div className="flex items-center gap-2">
-                            <Sparkles size={14} className="text-accent" />
-                            <span className="text-[11px] font-bold text-accent uppercase tracking-[0.2em]">Watch First</span>
-                        </div>
-                        <h2 className="text-2xl font-bold text-text-primary">How to Use Automated Income</h2>
-                        <p className="text-text-secondary leading-relaxed">
-                            Watch this quick tutorial to learn how to submit your link to these 100+ traffic sources and get automated traffic forever!
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by niche">
+                {NICHES.map((niche) => (
+                    <button
+                        key={niche}
+                        type="button"
+                        onClick={() => setSelectedNiche(niche)}
+                        className={clsx(
+                            "rounded-full border px-5 py-2.5 text-sm font-semibold transition-all",
+                            selectedNiche === niche
+                                ? "border-accent bg-accent text-text-on-accent"
+                                : "border-border-dim bg-surface text-text-secondary hover:border-accent/30 hover:text-text-primary"
+                        )}
+                    >
+                        {niche}
+                    </button>
+                ))}
+            </div>
+
+            <div className="glass-card flex flex-col gap-3 p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                    <div>
+                        <h3 className="text-base font-semibold text-text-primary">Your Progress</h3>
+                        <p className="text-sm text-text-secondary">
+                            {completedCount} of {filteredSources.length} sources completed
                         </p>
                     </div>
-                </div>
-            </section>
-
-            {/* How This Works */}
-            <section className="mt-10 glass-card p-8 flex flex-col gap-8">
-                <div className="flex items-center gap-3">
-                    <BookOpen size={22} className="text-accent" />
-                    <h2 className="text-xl font-bold text-text-primary">How This Works (Super Simple!)</h2>
-                </div>
-
-                <div className="bg-surface border border-border-dim rounded-xl p-6 flex flex-col gap-4">
-                    <h3 className="text-base font-bold text-text-primary">The Secret To Automated Traffic:</h3>
-                    <p className="text-sm text-text-secondary leading-relaxed">Most people waste hours every day posting on social media for traffic.</p>
-                    <p className="text-sm text-text-secondary leading-relaxed">But what if you could submit your link ONCE and get traffic for months or even YEARS?</p>
-                    <p className="text-sm text-accent font-bold leading-relaxed">That&apos;s exactly what these traffic sources do. You submit once, and they send you visitors automatically - no daily work required!</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {[
-                        { num: "1", title: "Pick Your Niche", desc: "Choose your niche below and get 100+ traffic sources specifically for your market." },
-                        { num: "2", title: "Submit Your Link", desc: "Follow the simple step-by-step instructions to submit your link to each site. Takes 5-15 minutes per site." },
-                        { num: "3", title: "Get Automatic Traffic", desc: "Once submitted, these sites send you traffic automatically. No daily work needed!" },
-                    ].map((step) => (
-                        <div key={step.num} className="bg-accent/5 border border-accent/15 rounded-2xl p-6 flex flex-col gap-4">
-                            <div className="w-10 h-10 bg-accent rounded-xl flex items-center justify-center text-black font-black text-sm">
-                                {step.num}
-                            </div>
-                            <h3 className="text-lg font-bold text-text-primary">{step.title}</h3>
-                            <p className="text-sm text-text-secondary leading-relaxed">{step.desc}</p>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="bg-accent/5 border border-accent/20 rounded-xl p-5 flex items-start gap-3">
-                    <Lightbulb size={18} className="text-accent shrink-0 mt-0.5" />
-                    <div>
-                        <span className="text-sm font-bold text-accent">Pro Tip: </span>
-                        <span className="text-sm text-text-secondary">Set aside 2-3 hours and submit to as many sources as possible. The more you submit to, the more automatic traffic you get. Most members submit to 50+ sources in their first week!</span>
+                    <div className="text-right">
+                        <span className="text-2xl font-semibold text-accent">{progressPercent}%</span>
+                        <p className="text-xs text-text-muted">Complete</p>
                     </div>
                 </div>
-            </section>
-
-            {/* ====== INTERACTIVE SECTION ====== */}
-            <section className="mt-14 flex flex-col gap-8">
-                {/* Page URL Input */}
-                <div className="glass-card p-8 flex flex-col gap-4">
-                    <h3 className="text-lg font-bold text-text-primary">Enter Your Page URL:</h3>
-                    <input
-                        type="url"
-                        placeholder="https://your-page-url.com"
-                        className="w-full bg-surface border border-border-dim rounded-xl px-5 py-4 text-sm text-text-primary placeholder:text-text-muted/50 outline-none focus:border-accent/50 transition-colors"
-                        value={pageUrl}
-                        onChange={(e) => setPageUrl(e.target.value)}
+                <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
+                    <motion.div
+                        className="h-full rounded-full bg-accent"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${progressPercent}%` }}
+                        transition={{ duration: 0.5 }}
                     />
-                    <p className="text-xs text-text-muted">This is the page you want to promote. We&apos;ll automatically insert it in all the submission descriptions below.</p>
                 </div>
+                <p className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+                    <Lightbulb size={12} className="text-accent" />
+                    Progress is counted for the niche filter you have selected.
+                </p>
+            </div>
 
-                {/* Niche Selector */}
-                <div className="flex flex-wrap gap-2">
-                    {NICHES.map((niche) => (
-                        <button
-                            key={niche}
-                            onClick={() => setSelectedNiche(niche)}
-                            className={clsx(
-                                "px-5 py-2.5 rounded-full text-sm font-bold transition-all border",
-                                selectedNiche === niche
-                                    ? "bg-accent border-accent text-black"
-                                    : "bg-surface border-border-dim text-text-secondary hover:border-accent/30 hover:text-text-primary"
-                            )}
-                        >
-                            {niche}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Progress Tracker */}
-                <div className="glass-card p-6 flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h3 className="text-base font-bold text-text-primary">Your Progress:</h3>
-                            <p className="text-sm text-text-secondary">{completedCount} of {filteredSources.length} sources completed</p>
-                        </div>
-                        <div className="text-right">
-                            <span className="text-2xl font-black text-accent">{progressPercent}%</span>
-                            <p className="text-xs text-text-muted">Complete</p>
-                        </div>
-                    </div>
-                    <div className="w-full h-2 bg-surface rounded-full overflow-hidden">
-                        <motion.div
-                            className="h-full bg-accent rounded-full"
-                            initial={{ width: 0 }}
-                            animate={{ width: `${progressPercent}%` }}
-                            transition={{ duration: 0.5 }}
-                        />
-                    </div>
-                </div>
-
-                {/* Traffic Sources Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
                     {filteredSources.map((source, idx) => {
                         const isExpanded = expandedId === source.id;
                         const isDone = completed.has(source.id);
@@ -450,23 +399,7 @@ export default function AutomatedProfitsPage() {
                             </motion.div>
                         );
                     })}
-                </div>
-            </section>
-
-            {/* Footer */}
-            <footer className="mt-16 pt-8 border-t border-white/5 flex flex-col items-center gap-4 pb-10">
-                <div className="flex items-center gap-6 flex-wrap justify-center">
-                    {["100+ Sources", "9 Niches", "Submit Once", "Traffic Forever"].map((b, i) => (
-                        <div key={i} className="flex items-center gap-2 text-[10px] font-black text-text-muted uppercase tracking-[0.2em]">
-                            <div className="w-1 h-1 rounded-full bg-accent" />
-                            {b}
-                        </div>
-                    ))}
-                </div>
-                <p className="text-[12px] text-text-muted font-medium">
-                    © {new Date().getFullYear()} {brand.productName}. All rights reserved.
-                </p>
-            </footer>
-        </motion.div>
+            </div>
+        </PremiumWorkflowShell>
     );
 }

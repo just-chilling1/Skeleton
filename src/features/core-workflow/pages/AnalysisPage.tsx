@@ -9,6 +9,7 @@ import {
     ChevronUp, Info, CheckCircle2, RefreshCw
 } from "lucide-react";
 import { useSearch, AnalysisData } from "@/features/core-workflow/context/SearchContext";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 import { clsx } from "clsx";
 
 function Tooltip({ text }: { text: string }) {
@@ -272,6 +273,11 @@ export default function AnalysisPage() {
                     )}
                 </span>
             </div>}
+
+            <GenerationProgress
+                active={loadingChips.size > 0}
+                label="Analyzing demand across your keywords..."
+            />
 
             {/* How-to-read guide */}
             <AnimatePresence>

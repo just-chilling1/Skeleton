@@ -1,6 +1,6 @@
 import { storageKeys } from "@/lib/storage-keys";
 
-const SIDEBAR_WIDTH_EXPANDED = "280px";
+const SIDEBAR_WIDTH_EXPANDED = "18rem";
 const SIDEBAR_WIDTH_COLLAPSED = "76px";
 
 export function readSidebarCollapsed(): boolean {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Package, Sparkles, ArrowRight, Loader2 } from "lucide-react";
 import { brand } from "@/config/brand.config";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 export default function NewProductPage() {
   const searchParams = useSearchParams();
@@ -61,6 +62,7 @@ export default function NewProductPage() {
             {loading ? "Generating..." : "Generate product"}
           </span>
         </button>
+        <GenerationProgress active={loading} label="Generating your product assets..." />
       </div>
 
       {projectId ? (

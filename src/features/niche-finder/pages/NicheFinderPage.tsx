@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Lightbulb, Search, Bookmark, Copy, Check, ArrowRight } from "lucide-react";
 import { brand } from "@/config/brand.config";
 import type { NicheSuggestion } from "@/features/product-wizard/lib/types";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 export default function NicheFinderPage() {
   const [interest, setInterest] = useState("");
@@ -86,6 +87,7 @@ export default function NicheFinderPage() {
           </button>
         </div>
         {error ? <p className="text-sm text-red-400">{error}</p> : null}
+        <GenerationProgress active={loading} label="Analyzing niches..." />
       </div>
 
       <div className="grid gap-4">

@@ -6,12 +6,20 @@ import { support } from "@/config/support.config";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/field";
+import { cn } from "@/lib/cn";
 
 type SupportContactCardProps = {
   initialEmail?: string;
+  /** Compact chrome for floating auth/support panels */
+  embedded?: boolean;
+  className?: string;
 };
 
-export function SupportContactCard({ initialEmail = "" }: SupportContactCardProps) {
+export function SupportContactCard({
+  initialEmail = "",
+  embedded = false,
+  className,
+}: SupportContactCardProps) {
   const [email, setEmail] = useState(initialEmail);
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +28,9 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
     if (initialEmail) setEmail(initialEmail);
   }, [initialEmail]);
 
-  const contactHref = support.contactUrl || `mailto:${support.email}`;
+  const contactHref = `mailto:${support.email}`;
+  const emailId = embedded ? "support-email-embedded" : "support-email";
+  const messageId = embedded ? "support-message-embedded" : "support-message";
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -38,8 +48,8 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
     window.location.href = `mailto:${support.email}?subject=${subject}&body=${body}`;
   };
 
-  return (
-    <Card className="flex flex-col gap-4 p-5">
+  const body = (
+    <>
       <div className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-tint text-accent">
           <Headphones size={18} aria-hidden />
@@ -47,7 +57,7 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
         <h2 className="brand-font text-lg font-semibold text-text-primary">{support.formTitle}</h2>
       </div>
 
-      <div className="h-px w-full bg-border-dim" />
+      {!embedded ? <div className="h-px w-full bg-border-dim" /> : null}
 
       <p className="text-sm leading-relaxed text-text-secondary">
         {support.replyTimePrefix}{" "}
@@ -56,9 +66,9 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <FormField label={support.emailLabel} htmlFor="support-email">
+        <FormField label={support.emailLabel} htmlFor={emailId}>
           <Input
-            id="support-email"
+            id={emailId}
             type="email"
             required
             value={email}
@@ -68,11 +78,11 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
           />
         </FormField>
 
-        <FormField label={support.messageLabel} htmlFor="support-message">
+        <FormField label={support.messageLabel} htmlFor={messageId}>
           <textarea
-            id="support-message"
+            id={messageId}
             required
-            rows={4}
+            rows={embedded ? 3 : 4}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             placeholder={support.messagePlaceholder}
@@ -85,12 +95,12 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
         </div>
 
         {error ? (
-          <p className="text-sm text-red-400" role="alert">
+          <p className="text-sm text-error" role="alert">
             {error}
           </p>
         ) : null}
 
-        <Button type="submit" className="w-full rounded-full">
+        <Button type="submit" className="w-full">
           {support.submitLabel}
         </Button>
       </form>
@@ -109,6 +119,12 @@ export function SupportContactCard({ initialEmail = "" }: SupportContactCardProp
           </div>
         </div>
       </div>
-    </Card>
+    </>
   );
+
+  if (embedded) {
+    return <div className={cn("flex min-w-0 flex-col gap-4", className)}>{body}</div>;
+  }
+
+  return <Card className={cn("flex flex-col gap-4 p-5", className)}>{body}</Card>;
 }

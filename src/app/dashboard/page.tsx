@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, GraduationCap, Lightbulb, Play, Sparkles, Video } from "lucide-react";
+import { ArrowRight, GraduationCap, Lightbulb, Play, Video } from "lucide-react";
 import { dashboardConfig } from "@/config/dashboard.config";
-import { getFeatureMeta, isFeatureEnabled } from "@/config/features.config";
-import { homeNav, premiumSectionLabel } from "@/config/navigation.config";
+import { isFeatureEnabled } from "@/config/features.config";
+import { homeNav } from "@/config/navigation.config";
 import { trainingContent } from "@/config/training.config";
 import { trainingProTips } from "@/config/training-content.config";
 import { DopamineDashboard } from "@/features/dopamine/DopamineDashboard";
 import { SupportContactCard } from "@/features/support/components/SupportContactCard";
+import { PremiumUpgradesWidget } from "@/components/dashboard/PremiumUpgradesWidget";
 import { Card } from "@/components/ui/card";
+import { FreeTrainingBanner } from "@/components/ui/free-training-banner";
 import { PageContainer, PageHeader, SectionHeader } from "@/components/ui/page";
-import { getVisiblePremiumNav, getVisibleWorkflowSteps } from "@/lib/features";
-import { getNavIcon } from "@/lib/nav-icons";
+import { getVisibleWorkflowSteps } from "@/lib/features";
 import { supabase } from "@/lib/supabase";
 
 type TrainingVideo = (typeof trainingContent.videos)[number];
@@ -73,45 +74,6 @@ function TipsCard() {
   );
 }
 
-function PremiumCard() {
-  const items = getVisiblePremiumNav();
-  if (items.length === 0) return null;
-
-  return (
-    <Card className="flex flex-col gap-3">
-      <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-        <Sparkles size={14} className="text-accent" aria-hidden />
-        {premiumSectionLabel}
-      </p>
-      <ul className="flex flex-col gap-2">
-        {items.map((item) => {
-          const Icon = getNavIcon(item.icon);
-          const description = item.feature ? getFeatureMeta(item.feature)?.description : undefined;
-          return (
-            <li key={item.path}>
-              <Link
-                href={item.path}
-                className="flex items-center gap-2.5 rounded-lg border border-border-dim p-2.5 transition-colors hover:border-accent/40"
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-accent">
-                  <Icon size={14} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-text-primary">{item.label}</span>
-                  {description ? (
-                    <span className="block truncate text-xs text-text-secondary">{description}</span>
-                  ) : null}
-                </span>
-                <ArrowRight size={14} className="shrink-0 text-accent" aria-hidden />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
-}
-
 export default function DashboardPage() {
   const workflowSteps = getVisibleWorkflowSteps();
   const firstStep = workflowSteps[0];
@@ -161,8 +123,13 @@ export default function DashboardPage() {
             {featured ? <VideoBlock video={featured} /> : null}
           </section>
 
+          <FreeTrainingBanner />
+
           {rest.map((video) => (
-            <VideoBlock key={video.title} video={video} />
+            <div key={video.title} className="flex flex-col gap-5 lg:gap-6">
+              <VideoBlock video={video} />
+              <FreeTrainingBanner />
+            </div>
           ))}
 
           <section className="flex flex-col gap-3">
@@ -181,36 +148,12 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-8 xl:self-start">
+        <aside className="flex min-w-0 flex-col gap-5">
           <SupportContactCard initialEmail={userEmail} />
           <TipsCard />
-          <PremiumCard />
+          <PremiumUpgradesWidget />
         </aside>
       </div>
-
-      <Card className="flex flex-col gap-4 border-dashed border-accent/30">
-        <div className="flex items-center gap-3">
-          <Sparkles className="shrink-0 text-accent" size={20} aria-hidden />
-          <span className="font-bold text-text-primary">Developer setup checklist</span>
-        </div>
-        <ul className="flex flex-col gap-3">
-          {dashboardConfig.setupSteps.map((step) => (
-            <li key={step.title} className="flex gap-3 text-sm">
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-              <div>
-                <p className="font-medium text-text-primary">{step.title}</p>
-                <p className="leading-relaxed text-text-secondary">{step.body}</p>
-                {"href" in step && step.href ? (
-                  <Link href={step.href} className="mt-1 inline-block text-xs font-medium text-accent hover:underline">
-                    Open page →
-                  </Link>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-text-muted">{dashboardConfig.setupFooter}</p>
-      </Card>
 
       {isFeatureEnabled("dopamine") ? <DopamineDashboard /> : null}
     </PageContainer>

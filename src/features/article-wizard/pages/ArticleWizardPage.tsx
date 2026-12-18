@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight, Check, Lightbulb, Save, Sparkles } from "lucide-react";
 import { brand } from "@/config/brand.config";
 import type { GeneratedArticle } from "@/features/article-wizard/lib/types";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 const inputClass = "input-base w-full";
 
@@ -104,6 +105,16 @@ export default function ArticleWizardPage() {
         {headlines.length > 0 ? <div className="space-y-2">{headlines.map((headline) => <button type="button" key={headline} onClick={() => setTopic(headline)} className={`w-full rounded-lg border p-3 text-left text-sm ${topic === headline ? "border-accent bg-brand-tint text-accent" : "border-border-dim text-text-secondary hover:border-accent/50"}`}>{headline}</button>)}</div> : null}
         <label className="block text-sm text-text-secondary">Tone<select className={`${inputClass} mt-2`} value={tone} onChange={(e) => setTone(e.target.value)}><option value="authoritative">Authoritative</option><option value="conversational">Conversational</option><option value="bold">Bold</option></select></label>
         <button type="button" onClick={generate} disabled={busy !== ""} className="btn-primary w-fit"><Sparkles size={17} />{busy === "article" ? "Generating article…" : "Generate article"}</button>
+        <GenerationProgress
+          active={busy === "article" || busy === "headlines" || busy === "niches"}
+          label={
+            busy === "niches"
+              ? "Finding niche ideas..."
+              : busy === "headlines"
+                ? "Generating headlines..."
+                : "Generating your article..."
+          }
+        />
       </section>
 
       {error ? <p className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p> : null}

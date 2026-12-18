@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { brand } from "@/config/brand.config";
+import { FloatingSupportWidget } from "@/components/support/FloatingSupportWidget";
 import { BrandLogo } from "./BrandLogo";
 
 interface AuthLayoutProps {
@@ -39,6 +40,8 @@ export function AuthLayout({ children, subtitle }: AuthLayoutProps) {
           {children}
         </div>
       </motion.div>
+
+      <FloatingSupportWidget />
     </div>
   );
 }

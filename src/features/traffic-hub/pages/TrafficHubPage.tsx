@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Loader2, MessageSquare, Search, Zap } from "lucide-react";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 interface Bridge {
   id: string;
@@ -118,6 +119,12 @@ export default function TrafficHubPage() {
           <label className="text-sm font-medium text-text-primary">Bridge page<select value={selectedId} onChange={(event) => { setSelectedId(event.target.value); const bridge = bridges.find((item) => item.id === event.target.value); setNiche(bridge?.niche ?? ""); }} className="input-base mt-2 w-full"><option value="">Choose a bridge</option>{bridges.map((bridge) => <option key={bridge.id} value={bridge.id}>{bridge.title}</option>)}</select></label>
           <label className="text-sm font-medium text-text-primary">Topic or niche<input value={niche} onChange={(event) => setNiche(event.target.value)} onBlur={() => void saveNiche()} className="input-base mt-2 w-full" placeholder="e.g. productivity" /></label>
           <button type="button" disabled={searching || !selected} onClick={() => void findTargets()} className="btn-primary"><Search size={17} /> {searching ? "Searching…" : "Find targets"}</button>
+        </div>
+        <div className="mt-4">
+          <GenerationProgress
+            active={searching || targets.some((target) => target.loading)}
+            label={searching ? "Finding promotion targets..." : "Writing your comment..."}
+          />
         </div>
       </section>
       {error ? <p role="alert" className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-red-300">{error}</p> : null}

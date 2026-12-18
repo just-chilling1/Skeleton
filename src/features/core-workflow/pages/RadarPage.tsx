@@ -6,6 +6,7 @@ import {
     Check, ExternalLink, ArrowLeft, Search, Radar, ArrowRight
 } from "lucide-react";
 import { useSearch, Ad } from "@/features/core-workflow/context/SearchContext";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 
@@ -252,9 +253,14 @@ export default function RadarPage() {
                             </button>
                         </div>
                     ) : loadingChip === activeChip ? (
-                        Array.from({ length: 6 }).map((_, i) => (
-                            <div key={`skel-${i}`} className="h-36 rounded-xl border border-border-dim/20 bg-surface/20 animate-pulse" />
-                        ))
+                        <div className="col-span-full flex flex-col gap-4">
+                            <GenerationProgress active label={`Finding ads for “${activeChip}”...`} />
+                            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                                {Array.from({ length: 6 }).map((_, i) => (
+                                    <div key={`skel-${i}`} className="h-36 rounded-xl border border-border-dim/20 bg-surface/20 animate-pulse" />
+                                ))}
+                            </div>
+                        </div>
                     ) : currentPosts.length > 0 ? (
                         currentPosts.map((post) => (
                             <AdCard

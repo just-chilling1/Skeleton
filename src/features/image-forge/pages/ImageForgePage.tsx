@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { Download, Image as ImageIcon, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { imageForgeTemplates, type ImageForgeImage } from "@/features/image-forge/lib/types";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 export default function ImageForgePage() {
   const [prompt, setPrompt] = useState("");
@@ -74,6 +75,9 @@ export default function ImageForgePage() {
         <div className="mt-4 flex flex-wrap gap-2">
           {imageForgeTemplates.map((template) => <button type="button" key={template.label} className="btn-ghost text-xs" onClick={() => setPrompt(template.prompt)}>{template.label}</button>)}
           <button type="button" className="btn-primary ml-auto" onClick={generate} disabled={busy !== ""}>{busy === "generate" ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}Generate</button>
+        </div>
+        <div className="mt-4">
+          <GenerationProgress active={busy === "generate"} label="Generating your image..." />
         </div>
       </section>
 

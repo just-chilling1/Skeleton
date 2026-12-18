@@ -164,17 +164,17 @@ export const resourceNav: NavItem[] = [
 ];
 
 export const upgradeNav: NavItem[] = [
-  { path: "/dfy", label: "Done-For-You", icon: "Scan", feature: "premium-dfy" },
-  { path: "/dfy-profit", label: "Profit Campaigns", icon: "Crown", feature: "premium-dfy-profit" },
+  { path: "/recurring", label: "Guaranteed High-Ticket Payouts", icon: "Repeat2", feature: "premium-recurring" },
   { path: "/instant", label: "Instant Income", icon: "Sparkles", feature: "premium-instant" },
   { path: "/autopilot", label: "Automated Profits", icon: "Rocket", feature: "premium-autopilot" },
+  { path: "/license-rights", label: "Reseller & License Rights", icon: "KeyRound", feature: "premium-license-rights" },
+  { path: "/protector", label: "Cyber Protection", icon: "ShieldCheck", feature: "protector" },
+  { path: "/dfy", label: "Done-For-You", icon: "Scan", feature: "premium-dfy" },
+  { path: "/dfy-profit", label: "Profit Campaigns", icon: "Crown", feature: "premium-dfy-profit" },
   { path: "/social-payouts", label: "Social Payouts", icon: "Zap", feature: "premium-social" },
   { path: "/infinite", label: "Article Batches", icon: "Infinity", feature: "premium-infinite" },
   { path: "/automation", label: "Publishing Automation", icon: "CalendarClock", feature: "premium-automation" },
-  { path: "/recurring", label: "Recurring Offers", icon: "Repeat2", feature: "premium-recurring" },
   { path: "/accelerator", label: "Growth Accelerator", icon: "TrendingUp", feature: "premium-accelerator" },
-  { path: "/license-rights", label: "License Rights", icon: "KeyRound", feature: "premium-license-rights" },
-  { path: "/protector", label: "Account Protection", icon: "ShieldCheck", feature: "protector" },
 ];
 
 export const premiumSectionLabel = "Premium Features";

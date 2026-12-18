@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Copy, Loader2, Sparkles } from "lucide-react";
 import { brand } from "@/config/brand.config";
+import { GenerationProgress } from "@/components/ui/generation-progress";
 
 const NICHES = ["Weight Loss", "Make Money Online", "Health & Fitness", "Beauty & Skincare", "Relationships", "Pets"];
 
@@ -57,6 +58,7 @@ export default function DfyProfitPage() {
             {loading ? "Generating..." : "Generate campaign"}
           </span>
         </button>
+        <GenerationProgress active={loading} label="Generating your profit campaign..." />
       </div>
 
       {result ? (
